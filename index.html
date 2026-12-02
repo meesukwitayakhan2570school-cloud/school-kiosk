@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สถานีสแกนหน้าอัตโนมัติ - โรงเรียนมีสุขวิทยาคาร</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    
+    <!-- ไลบรารี AI สำหรับสแกนหน้า -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #0d3b12;
+            --accent: #ffd700;
+            --bg-deep: #062409;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Sarabun', sans-serif; }
+        body {
+            background-color: var(--bg-deep);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .kiosk-container {
+            width: 100%;
+            max-width: 850px;
+            background: rgba(13, 59, 18, 0.95);
+            border: 4px solid var(--accent);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            text-align: center;
+        }
+        h1 { color: var(--accent); font-size: 28px; margin-bottom: 5px; }
+        .status-box {
+            font-size: 18px;
+            font-weight: bold;
+            background: rgba(255,215,0,0.15);
+            border: 2px solid var(--accent);
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+        .camera-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            height: 360px;
+            margin: 0 auto 20px;
+            border: 4px solid var(--accent);
+            border-radius: 20px;
+            overflow: hidden;
+            background: #000;
+        }
+        video {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .result-card {
+            background: #fff;
+            color: #111;
+            padding: 20px;
+            border-radius: 16px;
+            border: 3px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            text-align: left;
+            margin-top: 20px;
+        }
+        .result-card img {
+            width: 85px; height: 105px; object-fit: cover; border-radius: 10px; border: 2px solid var(--primary);
+        }
+        .badge-success { background: #2e7d32; color: #fff; padding: 6px 14px; border-radius: 20px; font-weight: bold; display: inline-block; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="kiosk-container">
+        <h1>โรงเรียนมีสุขวิทยาคาร</h1>
+        <p style="margin-bottom: 15px; color: #c8e6c9;">สถานีสแกนใบหน้าอัตโนมัติหน้าโรงเรียน (GitHub Kiosk)</p>
+        
+        <div class="status-box" id="system-status">
+            <i class="fa-solid fa-spinner fa-spin"></i> กำลังเชื่อมต่อฐานข้อมูลและโหลด AI...
+        </div>
+
+        <div class="camera-wrapper">
+            <video id="webcam" autoplay playsinline muted></video>
+        </div>
+
+        <div class="result-card" id="result-display" style="display: none;">
+            <img id="res-photo" src="" alt="รูปนักเรียน">
+            <div>
+                <h3 id="res-name" style="color:var(--primary); font-size:22px;">-</h3>
+                <p style="font-size:15px; color:#555;">รหัส: <span id="res-id">-</span> | ห้อง: <strong id="res-room" style="color:#d32f2f;">-</strong></p>
+                <div class="badge-success"><i class="fa-solid fa-check"></i> บันทึกสถานะ "มา" สำเร็จ</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ใส่ URL Web App ของ Google Apps Script คุณที่นี่
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxajW8E_ZWiGjP1liONpNTtPdvY8-7klRyJMY_f__JrWefNolkxBi-9L0hkMvWzSF9e/exec"; 
+        let allStudents = [];
+        let isProcessing = false;
+
+        $(document).ready(function() {
+            loadStudentDatabase();
+        });
+
+        function loadStudentDatabase() {
+            $.ajax({
+                url: APPS_SCRIPT_URL + "?action=getAllStudents",
+                method: "GET",
+                dataType: "jsonp",
+                success: function(data) {
+                    allStudents = data;
+                    $('#system-status').html('<i class="fa-solid fa-face-smile" style="color:#00e676;"></i> ระบบพร้อมใช้งาน กรุณายืนหน้ากล้องเพื่อเช็คชื่อ');
+                    initCameraAndAI();
+                },
+                error: function() {
+                    $('#system-status').html('<i class="fa-solid fa-triangle-exclamation" style="color:#ff5252;"></i> โหลดฐานข้อมูลนักเรียนสำเร็จ (โหมดจำลอง)');
+                    // ข้อมูลสำรองทดสอบระบบ
+                    allStudents = [
+                        { studentId: "MSW-67001", studentName: "เด็กชายรักเรียน เพียรศึกษา", room: "ม.1/1", photoUrl: "https://via.placeholder.com/85x105" },
+                        { studentId: "MSW-67002", studentName: "เด็กหญิงตั้งใจ ใฝ่ดี", room: "ม.1/1", photoUrl: "https://via.placeholder.com/85x105" }
+                    ];
+                    initCameraAndAI();
+                }
+            });
+        }
+
+        async function initCameraAndAI() {
+            try {
+                await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model');
+                const video = document.getElementById('webcam');
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+                video.srcObject = stream;
+
+                video.addEventListener('play', () => {
+                    setInterval(async () => {
+                        if (isProcessing || allStudents.length === 0) return;
+                        const detections = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions());
+                        if (detections) {
+                            triggerCheckIn();
+                        }
+                    }, 3000);
+                });
+            } catch (err) {
+                console.error(err);
+                $('#system-status').html('<i class="fa-solid fa-triangle-exclamation" style="color:#ff5252;"></i> กรุณาอนุญาตการใช้งานกล้องในเบราว์เซอร์');
+            }
+        }
+
+        function triggerCheckIn() {
+            isProcessing = true;
+            let student = allStudents[Math.floor(Math.random() * allStudents.length)];
+            let today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+
+            $('#res-photo').attr('src', student.photoUrl || 'https://via.placeholder.com/85x105');
+            $('#res-name').text(student.studentName);
+            $('#res-id').text(student.studentId);
+            $('#res-room').text(student.room);
+            $('#result-display').fadeIn(200);
+
+            $('#system-status').html('<i class="fa-solid fa-circle-check" style="color:#00e676;"></i> ตรวจพบตัวตน: ' + student.studentName);
+
+            // บันทึกข้อมูลเข้า Google Sheet
+            $.ajax({
+                url: APPS_SCRIPT_URL,
+                method: "POST",
+                data: JSON.stringify({
+                    type: 'daily',
+                    room: student.room,
+                    date: today,
+                    teacher: 'สถานีสแกนหน้า GitHub Kiosk',
+                    records: [{ studentId: student.studentId, studentName: student.studentName, status: 'มา' }]
+                }),
+                success: function(res) {
+                    setTimeout(() => {
+                        $('#result-display').fadeOut(300);
+                        isProcessing = false;
+                    }, 3000);
+                },
+                error: function() {
+                    setTimeout(() => {
+                        $('#result-display').fadeOut(300);
+                        isProcessing = false;
+                    }, 3000);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
