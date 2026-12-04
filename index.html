@@ -37,6 +37,11 @@
   .guide{position:absolute;left:50%;top:50%;width:40%;aspect-ratio:3/4;transform:translate(-50%,-50%);border:3px dashed rgba(255,213,79,.65);border-radius:50%;pointer-events:none}
   .cam-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#ffeb99;font-size:18px;font-weight:600;text-align:center;padding:20px;background:#000;z-index:4}
   .cam-msg i{font-size:54px;color:var(--gold)}
+  
+  /* แจ้งเตือนสีแดงกระพริบ (ว๊าบๆ) สำหรับใบหน้าที่ไม่รู้จัก */
+  .unknown-alert{position:absolute;top:15px;left:50%;transform:translateX(-50%);background:rgba(229,57,53,0.9);color:#fff;padding:8px 20px;border-radius:12px;font-size:18px;font-weight:800;border:2px solid #ff8a80;box-shadow:0 0 15px rgba(255,0,0,0.7);z-index:6;display:none;animation:blink 0.6s infinite alternate}
+  @keyframes blink{0%{opacity:0.4;transform:translateX(-50%) scale(0.95)}100%{opacity:1;transform:translateX(-50%) scale(1.05)}}
+
   .result{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(4,35,8,.92);text-align:center;padding:16px;z-index:5}
   .result.show{display:flex;animation:pop .25s ease-out}
   @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
@@ -86,6 +91,7 @@
     <video id="video" autoplay muted playsinline></video>
     <canvas id="overlay"></canvas>
     <div class="guide"></div>
+    <div id="unknownAlert" class="unknown-alert"><i class="fa-solid fa-triangle-exclamation"></i> ไม่รู้จักใบหน้านี้</div>
     <div id="camMsg" class="cam-msg"><i class="fa-solid fa-camera-retro"></i><p>รอดำเนินการเปิดระบบอัตโนมัติ</p></div>
     <div id="result" class="result"></div>
   </div>
@@ -133,7 +139,7 @@ const CONFIG = {
 
 const $ = id => document.getElementById(id);
 const state = { students:{}, faces:[], todayMap:{}, today:"", running:false, busy:false,
-  candidate:null, candidateCount:0, lastHandled:{}, sound:true, stream:null, wakeLock:null, failed:[], resultTimer:null, lastFaceTime: Date.now() };
+  candidate:null, candidateCount:0, lastHandled:{}, sound:true, stream:null, wakeLock:null, failed:[], resultTimer:null, lastFaceTime: Date.now(), lastUnknownAlert: 0, unknownTimer: null };
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function normId(v){ return String(v||'').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\s+/g,'').toUpperCase(); }
@@ -141,7 +147,6 @@ function setStatus(text,type='info',icon='fa-circle-info'){ const el=$('status')
 function setProgress(p){ const w=$('progress'); if(p==null){ w.style.display='none'; return; } w.style.display='block'; w.firstElementChild.style.width=Math.round(p*100)+'%'; }
 function bangkokDate(){ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}); }
 
-// ปลุกเสียงเมื่อมีการแตะหน้าจอครั้งแรก
 function unlockAudioOnce(){
   try{
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -322,16 +327,37 @@ async function scanLoop(){
   try{
     if(!state.busy && v.readyState>=2){
       const det=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.5})).withFaceLandmarks().withFaceDescriptor();
-      ctx.clearRect(0,0,c.width,c.height);
-      if(!det){ resetCandidate(); }
-      else{
+      if(!det){
+        resetCandidate();
+        $('unknownAlert').style.display = 'none';
+      } else {
         state.lastFaceTime = Date.now();
         $('camMsg').style.display = 'none';
         const b=det.detection.box;
         if(b.width>=CONFIG.MIN_FACE_SIZE){
           const {best,second}=findBest(det.descriptor);
           const ok=best && best.d<CONFIG.MATCH_THRESHOLD && (!second || (second.d-best.d)>=CONFIG.MATCH_MARGIN);
-          if(ok){
+          if(!ok){
+            ctx.clearRect(0,0,c.width,c.height);
+            drawBox(ctx,b,'#ff5252');
+            resetCandidate();
+            setStatus('ไม่รู้จักใบหน้านี้ กรุณามองกล้องตรง ๆ','error','fa-user-xmark');
+            
+            // แสดงกล่องข้อความเตือนกระพริบสีแดง
+            $('unknownAlert').style.display = 'block';
+            clearTimeout(state.unknownTimer);
+            state.unknownTimer = setTimeout(()=>{ $('unknownAlert').style.display = 'none'; }, 3000);
+
+            // แจ้งเสียง (หน่วง 5 วินาทีไม่ให้พูดซ้ำรัว)
+            const now = Date.now();
+            if(!state.lastUnknownAlert || now - state.lastUnknownAlert > 5000){
+              state.lastUnknownAlert = now;
+              beep('error');
+              speak('ไม่รู้จักใบหน้านี้ค่ะ');
+            }
+          } else {
+            $('unknownAlert').style.display = 'none';
+            ctx.clearRect(0,0,c.width,c.height);
             drawBox(ctx,b,'#69f0ae');
             if(state.candidate===best.id) state.candidateCount++; else { state.candidate=best.id; state.candidateCount=1; }
             if(state.candidateCount>=CONFIG.CONFIRM_FRAMES){
@@ -370,6 +396,7 @@ function holdResult(){
   state.resultTimer=setTimeout(()=>{ $('result').className='result'; state.busy=false; },CONFIG.RESULT_SHOW_MS);
 }
 function showResult(r){
+  $('unknownAlert').style.display = 'none';
   const st=r.student, already=!!r.already;
   const cls=already?'already':(st.status==='สาย'?'late':'ok');
   const title=already?'เช็คชื่อไปแล้ววันนี้':(st.status==='สาย'?'บันทึกแล้ว (มาสาย)':'เช็คชื่อสำเร็จแล้วค่ะ');
@@ -385,6 +412,7 @@ function showResult(r){
   holdResult();
 }
 function showError(msg){
+  $('unknownAlert').style.display = 'none';
   $('result').className='result show error';
   $('result').innerHTML=`<i class="fa-solid fa-triangle-exclamation r-icon"></i><div class="r-title">เกิดข้อผิดพลาด</div><div class="r-info">${esc(msg)}</div>`;
   beep('error'); speak('เกิดข้อผิดพลาด กรุณาลองใหม่'); holdResult();
@@ -394,12 +422,12 @@ let audioCtx=null;
 function beep(type){
   if(!state.sound) return;
   try{
-    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    audioCtx=audioCtx||new (window.AudioContext || window.webkitAudioContext)();
     const notes=type==='ok'?[880,1320]:[300,200];
     notes.forEach((f,i)=>{
       const o=audioCtx.createOscillator(), g=audioCtx.createGain(), t=audioCtx.currentTime+i*0.16;
       o.type='sine'; o.frequency.value=f;
-      g.gain.setValueAtTime(0.8,t); // เพิ่มความดังเสียงติ๊ดให้ดังชัดเจนขึ้น
+      g.gain.setValueAtTime(0.8,t);
       g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
       o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+0.16);
     });
@@ -415,7 +443,7 @@ function speak(text){
     u.lang='th-TH';
     u.rate=1.0;
     u.volume=1.0;
-    currentUtterance = u; // ป้องกันไม่ให้ระบบมือถือลบเสียงพูดทิ้ง
+    currentUtterance = u;
     speechSynthesis.speak(u);
   }catch(e){}
 }
