@@ -126,8 +126,8 @@ const CONFIG = {
   REPEAT_COOLDOWN_MS: 15000,
   PHOTO_CONCURRENCY: 3,
   MODEL_URL: "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/",
-  AUTO_START_HOUR: 0,   // ตั้งเป็น 0 เพื่อทดลองระบบ
-  AUTO_STOP_HOUR: 23,   // ตั้งเป็น 23 เพื่อทดลองระบบ
+  AUTO_START_HOUR: 0,
+  AUTO_STOP_HOUR: 23,
   SLEEP_AFTER_MS: 30000 
 };
 
@@ -141,13 +141,12 @@ function setStatus(text,type='info',icon='fa-circle-info'){ const el=$('status')
 function setProgress(p){ const w=$('progress'); if(p==null){ w.style.display='none'; return; } w.style.display='block'; w.firstElementChild.style.width=Math.round(p*100)+'%'; }
 function bangkokDate(){ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}); }
 
-// ปลุกระบบเสียงอัตโนมัติเมื่อมีการสัมผัสหน้าจอครั้งแรก
+// ปลุกเสียงเมื่อมีการแตะหน้าจอครั้งแรก
 function unlockAudioOnce(){
   try{
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     ctx.resume();
-    const u = new SpeechSynthesisUtterance("");
-    speechSynthesis.speak(u);
+    speak("ระบบพร้อมใช้งานค่ะ");
   }catch(e){}
   window.removeEventListener('click', unlockAudioOnce);
   window.removeEventListener('touchstart', unlockAudioOnce);
@@ -400,11 +399,14 @@ function beep(type){
     notes.forEach((f,i)=>{
       const o=audioCtx.createOscillator(), g=audioCtx.createGain(), t=audioCtx.currentTime+i*0.16;
       o.type='sine'; o.frequency.value=f;
-      g.gain.setValueAtTime(0.25,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
+      g.gain.setValueAtTime(0.8,t); // เพิ่มความดังเสียงติ๊ดให้ดังชัดเจนขึ้น
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
       o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+0.16);
     });
   }catch(e){}
 }
+
+let currentUtterance = null;
 function speak(text){
   if(!state.sound||!('speechSynthesis' in window)) return;
   try{
@@ -412,9 +414,12 @@ function speak(text){
     const u=new SpeechSynthesisUtterance(text);
     u.lang='th-TH';
     u.rate=1.0;
+    u.volume=1.0;
+    currentUtterance = u; // ป้องกันไม่ให้ระบบมือถือลบเสียงพูดทิ้ง
     speechSynthesis.speak(u);
   }catch(e){}
 }
+
 function toggleSound(){
   state.sound=!state.sound;
   $('btnSound').innerHTML=state.sound?'<i class="fa-solid fa-volume-high"></i> เสียง: เปิด':'<i class="fa-solid fa-volume-xmark"></i> เสียง: ปิด';
