@@ -86,7 +86,7 @@
     <video id="video" autoplay muted playsinline></video>
     <canvas id="overlay"></canvas>
     <div class="guide"></div>
-    <div id="camMsg" class="cam-msg"><i class="fa-solid fa-camera-retro"></i><p>รอดำเนินการเปิดระบบอัตโนมัติ (06:00 - 09:00 น.)</p></div>
+    <div id="camMsg" class="cam-msg"><i class="fa-solid fa-camera-retro"></i><p>รอดำเนินการเปิดระบบอัตโนมัติ (06:00 - 11:00 น.)</p></div>
     <div id="result" class="result"></div>
   </div>
 
@@ -110,7 +110,7 @@
     <button onclick="reloadFaces()"><i class="fa-solid fa-arrows-rotate"></i> โหลดใบหน้าใหม่</button>
     <button onclick="toggleFull()"><i class="fa-solid fa-expand"></i> เต็มจอ</button>
   </div>
-  <p class="foot" id="footNote">เวลาเปิดอัตโนมัติ: 06:00 - 09:00 น.</p>
+  <p class="foot" id="footNote">เวลาเปิดอัตโนมัติ: 06:00 - 11:00 น.</p>
 </div>
 
 <script>
@@ -440,7 +440,7 @@ async function init(){
     if(!ping.success) throw new Error(ping.message);
     await loadFaces();
     await loadToday();
-    setStatus('พร้อมทำงานอัตโนมัติ (06:00 - 09:00 น.)','ok','fa-circle-check');
+    setStatus('พร้อมทำงานอัตโนมัติ (06:00 - 11:00 น.)','ok','fa-circle-check');
   }catch(e){
     setProgress(null);
     setStatus(connectErrorText(e),'error','fa-triangle-exclamation');
