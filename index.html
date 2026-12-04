@@ -151,7 +151,7 @@ function tickClock(){
   
   if(state.today && bangkokDate()!==state.today){ state.today=bangkokDate(); state.lastHandled={}; loadToday(); }
 
-  // ควบคุมเปิด-ปิดกล้องอัตโนมัติ (06:00 - 09:00)
+  // ควบคุมเปิด-ปิดกล้องอัตโนมัติ (06:00 - 11:00)
   if(hour >= CONFIG.AUTO_START_HOUR && hour < CONFIG.AUTO_STOP_HOUR){
     if(!state.running && state.faces.length > 0) startScanning();
     // โหมดประหยัดพลังงาน: หากไม่มีหน้าคนหน้ากล้องนานเกินกำหนด ให้พักจอชั่วคราว
