@@ -38,7 +38,6 @@
   .cam-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#ffeb99;font-size:18px;font-weight:600;text-align:center;padding:20px;background:#000;z-index:4}
   .cam-msg i{font-size:54px;color:var(--gold)}
   
-  /* แจ้งเตือนสีแดงกระพริบ (ว๊าบๆ) สำหรับใบหน้าที่ไม่รู้จัก */
   .unknown-alert{position:absolute;top:15px;left:50%;transform:translateX(-50%);background:rgba(229,57,53,0.9);color:#fff;padding:8px 20px;border-radius:12px;font-size:18px;font-weight:800;border:2px solid #ff8a80;box-shadow:0 0 15px rgba(255,0,0,0.7);z-index:6;display:none;animation:blink 0.6s infinite alternate}
   @keyframes blink{0%{opacity:0.4;transform:translateX(-50%) scale(0.95)}100%{opacity:1;transform:translateX(-50%) scale(1.05)}}
 
@@ -126,7 +125,7 @@ const CONFIG = {
   MATCH_THRESHOLD: 0.5,
   MATCH_MARGIN: 0.04,
   CONFIRM_FRAMES: 3,
-  MIN_FACE_SIZE: 110,
+  MIN_FACE_SIZE: 90,     // ปรับขนาดหน้าขั้นต่ำให้เล็กลง เพื่อจับคนยืนไกลได้ดีขึ้น
   SCAN_INTERVAL_MS: 350,
   RESULT_SHOW_MS: 3500,
   REPEAT_COOLDOWN_MS: 15000,
@@ -282,7 +281,7 @@ async function loadToday(){
 
 function renderStats(){
   const recs=Object.values(state.todayMap);
-  $('stFaces').textContent=state.faces.length+'/'+Object.keys(state.students).length;
+  $('stFaces'].textContent=state.faces.length+'/'+Object.keys(state.students).length;
   $('stToday').textContent=recs.filter(r=>r.status==='มา'||r.status==='สาย').length;
   $('stLate').textContent=recs.filter(r=>r.status==='สาย').length;
 }
@@ -326,7 +325,8 @@ async function scanLoop(){
   const v=$('video'), c=$('overlay'), ctx=c.getContext('2d');
   try{
     if(!state.busy && v.readyState>=2){
-      const det=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.5})).withFaceLandmarks().withFaceDescriptor();
+      // ลด scoreThreshold เหลือ 0.35 เพื่อให้ตรวจจับใบหน้า (รวมถึงคนแปลกหน้า) ได้ง่ายและไวขึ้น
+      const det=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.35})).withFaceLandmarks().withFaceDescriptor();
       if(!det){
         resetCandidate();
         $('unknownAlert').style.display = 'none';
