@@ -38,8 +38,9 @@
   .cam-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#ffeb99;font-size:18px;font-weight:600;text-align:center;padding:20px;background:#000;z-index:4}
   .cam-msg i{font-size:54px;color:var(--gold)}
   
-  .unknown-alert{position:absolute;top:15px;left:50%;transform:translateX(-50%);background:rgba(229,57,53,0.9);color:#fff;padding:8px 20px;border-radius:12px;font-size:18px;font-weight:800;border:2px solid #ff8a80;box-shadow:0 0 15px rgba(255,0,0,0.7);z-index:6;display:none;animation:blink 0.6s infinite alternate}
-  @keyframes blink{0%{opacity:0.4;transform:translateX(-50%) scale(0.95)}100%{opacity:1;transform:translateX(-50%) scale(1.05)}}
+  /* แจ้งเตือนสีแดงกระพริบสำหรับใบหน้าที่ไม่รู้จัก */
+  .unknown-alert{position:absolute;top:15px;left:50%;transform:translateX(-50%);background:rgba(229,57,53,0.95);color:#fff;padding:8px 22px;border-radius:12px;font-size:19px;font-weight:800;border:2px solid #ff8a80;box-shadow:0 0 20px rgba(255,0,0,0.8);z-index:6;display:none;animation:blink 0.5s infinite alternate}
+  @keyframes blink{0%{opacity:0.5;transform:translateX(-50%) scale(0.95)}100%{opacity:1;transform:translateX(-50%) scale(1.05)}}
 
   .result{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(4,35,8,.92);text-align:center;padding:16px;z-index:5}
   .result.show{display:flex;animation:pop .25s ease-out}
@@ -115,7 +116,7 @@
     <button onclick="reloadFaces()"><i class="fa-solid fa-arrows-rotate"></i> โหลดใบหน้าใหม่</button>
     <button onclick="toggleFull()"><i class="fa-solid fa-expand"></i> เต็มจอ</button>
   </div>
-  <p class="foot" id="footNote">เวลาเปิดอัตโนมัติ: 06:00 - 23:00 น.</p>
+  <p class="foot" id="footNote">เวลาเปิดอัตโนมัติ: 00:00 - 23:00 น.</p>
 </div>
 
 <script>
@@ -125,14 +126,14 @@ const CONFIG = {
   MATCH_THRESHOLD: 0.5,
   MATCH_MARGIN: 0.04,
   CONFIRM_FRAMES: 3,
-  MIN_FACE_SIZE: 90,     // ปรับขนาดหน้าขั้นต่ำให้เล็กลง เพื่อจับคนยืนไกลได้ดีขึ้น
+  MIN_FACE_SIZE: 110,
   SCAN_INTERVAL_MS: 350,
   RESULT_SHOW_MS: 3500,
   REPEAT_COOLDOWN_MS: 15000,
   PHOTO_CONCURRENCY: 3,
   MODEL_URL: "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/",
-  AUTO_START_HOUR: 0,
-  AUTO_STOP_HOUR: 23,
+  AUTO_START_HOUR: 0,   // ตั้งเป็น 0 เพื่อทดลองระบบ
+  AUTO_STOP_HOUR: 23,   // ตั้งเป็น 23 เพื่อทดลองระบบ
   SLEEP_AFTER_MS: 30000 
 };
 
@@ -146,6 +147,7 @@ function setStatus(text,type='info',icon='fa-circle-info'){ const el=$('status')
 function setProgress(p){ const w=$('progress'); if(p==null){ w.style.display='none'; return; } w.style.display='block'; w.firstElementChild.style.width=Math.round(p*100)+'%'; }
 function bangkokDate(){ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}); }
 
+// ปลุกเสียงเมื่อมีการสัมผัสหน้าจอครั้งแรก (แก้ปัญหามือถือบล็อกเสียง)
 function unlockAudioOnce(){
   try{
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -281,7 +283,7 @@ async function loadToday(){
 
 function renderStats(){
   const recs=Object.values(state.todayMap);
-  $('stFaces'].textContent=state.faces.length+'/'+Object.keys(state.students).length;
+  $('stFaces').textContent=state.faces.length+'/'+Object.keys(state.students).length;
   $('stToday').textContent=recs.filter(r=>r.status==='มา'||r.status==='สาย').length;
   $('stLate').textContent=recs.filter(r=>r.status==='สาย').length;
 }
@@ -325,8 +327,7 @@ async function scanLoop(){
   const v=$('video'), c=$('overlay'), ctx=c.getContext('2d');
   try{
     if(!state.busy && v.readyState>=2){
-      // ลด scoreThreshold เหลือ 0.35 เพื่อให้ตรวจจับใบหน้า (รวมถึงคนแปลกหน้า) ได้ง่ายและไวขึ้น
-      const det=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.35})).withFaceLandmarks().withFaceDescriptor();
+      const det=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.5})).withFaceLandmarks().withFaceDescriptor();
       if(!det){
         resetCandidate();
         $('unknownAlert').style.display = 'none';
@@ -343,12 +344,12 @@ async function scanLoop(){
             resetCandidate();
             setStatus('ไม่รู้จักใบหน้านี้ กรุณามองกล้องตรง ๆ','error','fa-user-xmark');
             
-            // แสดงกล่องข้อความเตือนกระพริบสีแดง
+            // แสดงกรอบเตือนสีแดงกระพริบ
             $('unknownAlert').style.display = 'block';
             clearTimeout(state.unknownTimer);
             state.unknownTimer = setTimeout(()=>{ $('unknownAlert').style.display = 'none'; }, 3000);
 
-            // แจ้งเสียง (หน่วง 5 วินาทีไม่ให้พูดซ้ำรัว)
+            // ส่งเสียงเตือนและเสียงพูด (หน่วงเวลา 5 วินาทีไม่ให้พูดซ้ำรัว)
             const now = Date.now();
             if(!state.lastUnknownAlert || now - state.lastUnknownAlert > 5000){
               state.lastUnknownAlert = now;
@@ -422,7 +423,7 @@ let audioCtx=null;
 function beep(type){
   if(!state.sound) return;
   try{
-    audioCtx=audioCtx||new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     const notes=type==='ok'?[880,1320]:[300,200];
     notes.forEach((f,i)=>{
       const o=audioCtx.createOscillator(), g=audioCtx.createGain(), t=audioCtx.currentTime+i*0.16;
