@@ -86,7 +86,7 @@
     <video id="video" autoplay muted playsinline></video>
     <canvas id="overlay"></canvas>
     <div class="guide"></div>
-    <div id="camMsg" class="cam-msg"><i class="fa-solid fa-camera-retro"></i><p>รอดำเนินการเปิดระบบอัตโนมัติ (06:00 - 11:00 น.)</p></div>
+    <div id="camMsg" class="cam-msg"><i class="fa-solid fa-camera-retro"></i><p>รอดำเนินการเปิดระบบอัตโนมัติ</p></div>
     <div id="result" class="result"></div>
   </div>
 
@@ -110,7 +110,7 @@
     <button onclick="reloadFaces()"><i class="fa-solid fa-arrows-rotate"></i> โหลดใบหน้าใหม่</button>
     <button onclick="toggleFull()"><i class="fa-solid fa-expand"></i> เต็มจอ</button>
   </div>
-  <p class="foot" id="footNote">เวลาเปิดอัตโนมัติ: 06:00 - 11:00 น.</p>
+  <p class="foot" id="footNote">เวลาเปิดอัตโนมัติ: 06:00 - 23:00 น.</p>
 </div>
 
 <script>
@@ -126,9 +126,9 @@ const CONFIG = {
   REPEAT_COOLDOWN_MS: 15000,
   PHOTO_CONCURRENCY: 3,
   MODEL_URL: "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/",
-  AUTO_START_HOUR: 6,
-  AUTO_STOP_HOUR: 11,
-  SLEEP_AFTER_MS: 30000 // พักกล้องหากไม่มีคนยืนหน้ากล้อง 30 วินาที
+  AUTO_START_HOUR: 0,   // ตั้งเป็น 0 เพื่อทดลองระบบ
+  AUTO_STOP_HOUR: 23,   // ตั้งเป็น 23 เพื่อทดลองระบบ
+  SLEEP_AFTER_MS: 30000 
 };
 
 const $ = id => document.getElementById(id);
@@ -141,6 +141,20 @@ function setStatus(text,type='info',icon='fa-circle-info'){ const el=$('status')
 function setProgress(p){ const w=$('progress'); if(p==null){ w.style.display='none'; return; } w.style.display='block'; w.firstElementChild.style.width=Math.round(p*100)+'%'; }
 function bangkokDate(){ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}); }
 
+// ปลุกระบบเสียงอัตโนมัติเมื่อมีการสัมผัสหน้าจอครั้งแรก
+function unlockAudioOnce(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    const u = new SpeechSynthesisUtterance("");
+    speechSynthesis.speak(u);
+  }catch(e){}
+  window.removeEventListener('click', unlockAudioOnce);
+  window.removeEventListener('touchstart', unlockAudioOnce);
+}
+window.addEventListener('click', unlockAudioOnce);
+window.addEventListener('touchstart', unlockAudioOnce);
+
 function tickClock(){
   const now = new Date();
   const timeStr = now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Asia/Bangkok'});
@@ -151,10 +165,8 @@ function tickClock(){
   
   if(state.today && bangkokDate()!==state.today){ state.today=bangkokDate(); state.lastHandled={}; loadToday(); }
 
-  // ควบคุมเปิด-ปิดกล้องอัตโนมัติ (06:00 - 11:00)
   if(hour >= CONFIG.AUTO_START_HOUR && hour < CONFIG.AUTO_STOP_HOUR){
     if(!state.running && state.faces.length > 0) startScanning();
-    // โหมดประหยัดพลังงาน: หากไม่มีหน้าคนหน้ากล้องนานเกินกำหนด ให้พักจอชั่วคราว
     if(state.running && (Date.now() - state.lastFaceTime > CONFIG.SLEEP_AFTER_MS) && !state.busy){
       $('camMsg').style.display = 'flex';
       $('camMsg').querySelector('p').textContent = 'โหมดประหยัดพลังงาน: เดินมาหน้ากล้องเพื่อเริ่มสแกน';
@@ -163,7 +175,7 @@ function tickClock(){
     if(state.running && hour >= CONFIG.AUTO_STOP_HOUR){
       stopScanning();
       $('camMsg').style.display = 'flex';
-      $('camMsg').querySelector('p').textContent = 'นอกเวลาทำการ (เปิดอัตโนมัติ 06:00 - 09:00 น.)';
+      $('camMsg').querySelector('p').textContent = 'นอกเวลาทำการ';
     }
   }
 }
@@ -182,7 +194,7 @@ async function apiPost(body){
 }
 function connectErrorText(e){
   const m=String((e&&e.message)||e);
-  if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'เชื่อมต่อ Google Sheet ไม่สำเร็จ: ตรวจ API_URL';
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'เชื่อมต่อ Google Sheet ไม่สำเร็จ';
   return m;
 }
 
@@ -314,8 +326,8 @@ async function scanLoop(){
       ctx.clearRect(0,0,c.width,c.height);
       if(!det){ resetCandidate(); }
       else{
-        state.lastFaceTime = Date.now(); // บันทึกเวลาที่มีคนปรากฏหน้ากล้อง
-        $('camMsg').style.display = 'none'; // ปิดหน้าจอพัก
+        state.lastFaceTime = Date.now();
+        $('camMsg').style.display = 'none';
         const b=det.detection.box;
         if(b.width>=CONFIG.MIN_FACE_SIZE){
           const {best,second}=findBest(det.descriptor);
@@ -395,7 +407,13 @@ function beep(type){
 }
 function speak(text){
   if(!state.sound||!('speechSynthesis' in window)) return;
-  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='th-TH'; speechSynthesis.speak(u); }catch(e){}
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='th-TH';
+    u.rate=1.0;
+    speechSynthesis.speak(u);
+  }catch(e){}
 }
 function toggleSound(){
   state.sound=!state.sound;
@@ -440,7 +458,7 @@ async function init(){
     if(!ping.success) throw new Error(ping.message);
     await loadFaces();
     await loadToday();
-    setStatus('พร้อมทำงานอัตโนมัติ (06:00 - 11:00 น.)','ok','fa-circle-check');
+    setStatus('พร้อมทำงานอัตโนมัติ (ทดลองระบบตลอดเวลา)','ok','fa-circle-check');
   }catch(e){
     setProgress(null);
     setStatus(connectErrorText(e),'error','fa-triangle-exclamation');
