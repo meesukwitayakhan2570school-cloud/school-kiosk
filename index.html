@@ -69,15 +69,20 @@
   .tools select,.tools button{background:rgba(0,0,0,.5);color:#fff;border:2px solid var(--gold2);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer}
   .foot{text-align:center;font-size:13px;opacity:.85;margin-top:12px}
   .muted{opacity:.7;font-size:14px;text-align:center;padding:6px}
+  /* ===== สแตนบาย / เสียง ===== */
   .standby{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.82);color:#ffeb99;text-align:center;z-index:4;font-size:22px;font-weight:800;padding:20px}
   .standby.show{display:flex}
   .standby i{font-size:64px;color:var(--gold);animation:breath 3s ease-in-out infinite}
   .standby small{font-size:16px;font-weight:600;opacity:.85}
   @keyframes breath{0%,100%{opacity:.35}50%{opacity:1}}
-  .sound-hint{display:none;margin:-6px auto 14px;max-width:560px;text-align:center;background:rgba(255,213,79,.18);border:2px dashed var(--gold);border-radius:12px;padding:8px 12px;color:#ffeb99;font-weight:700;cursor:pointer}
+  .sound-hint{display:none;margin:-6px auto 14px;max-width:600px;text-align:center;background:rgba(255,213,79,.22);border:2px dashed var(--gold);border-radius:12px;padding:10px 12px;color:#ffeb99;font-weight:800;cursor:pointer;animation:breath 2s ease-in-out infinite}
   .sound-hint.show{display:block}
   .vol{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.35);border-radius:12px;padding:2px}
   #volLabel{min-width:52px;text-align:center;font-weight:800;color:var(--gold)}
+  #voiceInfo{line-height:1.8}
+  .snd-ok{color:#69f0ae;font-weight:700}
+  .snd-bad{color:#ff8a80;font-weight:700}
+  .snd-wait{color:#ffeb99}
   @media (max-width:560px){.frame{padding:18px 12px}.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:20px}}
 </style>
 </head>
@@ -91,7 +96,7 @@
   <div class="clock-box"><div id="clock">--:--:-- น.</div><div id="date"></div></div>
 
   <div id="status" class="status"><span><i class="fa-solid fa-spinner fa-spin"></i> กำลังเตรียมระบบ...</span></div>
-  <div id="soundHint" class="sound-hint" onclick="unlockAudio()"><i class="fa-solid fa-hand-pointer"></i> แตะตรงนี้ 1 ครั้งเพื่อเปิดเสียงพูด (เบราว์เซอร์บังคับให้แตะก่อน)</div>
+  <div id="soundHint" class="sound-hint" onclick="unlockAudio()"><i class="fa-solid fa-volume-xmark"></i> เสียงยังถูกปิดโดยเบราว์เซอร์ แตะตรงนี้ 1 ครั้งเพื่อเปิดเสียง</div>
   <div id="progress" class="progress"><div></div></div>
 
   <div id="cam" class="cam">
@@ -127,53 +132,62 @@
       <span id="volLabel">100%</span>
       <button onclick="changeVolume(0.1)" title="เพิ่มเสียง"><i class="fa-solid fa-volume-high"></i> +</button>
     </span>
-    <button onclick="testVoice()"><i class="fa-solid fa-comment-dots"></i> ทดสอบเสียงพูด</button>
+    <button onclick="testVoice()"><i class="fa-solid fa-comment-dots"></i> ทดสอบเสียง</button>
     <button onclick="reloadFaces()"><i class="fa-solid fa-arrows-rotate"></i> โหลดข้อมูลใบหน้าใหม่</button>
     <button onclick="toggleFull()"><i class="fa-solid fa-expand"></i> เต็มจอ</button>
   </div>
   <p class="foot" id="footNote">เช็คชื่อประจำวันเท่านั้น</p>
   <p class="foot" id="scheduleNote"></p>
-  <p class="foot" id="voiceInfo"></p>
+  <p class="foot" id="voiceInfo">ไฟล์เสียง: กำลังโหลด...</p>
 </div>
 
 <script>
-// ======================= ตั้งค่า (แก้ 2 บรรทัดแรก) =======================
+// ======================= ตั้งค่า =======================
 const CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbz_E93PjSq0_Z43ZaTpxlG-W1v5AjL3NzesBafxh5DDN2amAhuk8J2H6ONCuHB3DBCz/exec",
-  KIOSK_KEY: "msw-kiosk-7Hq2xP9vLm4",   // ต้องตรงกับ KIOSK_KEY ใน KioskApi.gs
-  MATCH_THRESHOLD: 0.5,    // ยิ่งน้อยยิ่งเข้ม (จำผิดคน -> ลดเป็น 0.45, จำไม่ได้ -> เพิ่มเป็น 0.55)
-  MATCH_MARGIN: 0.04,      // คนที่ใกล้ที่สุดต้องห่างจากอันดับสองอย่างน้อยเท่านี้
-  CONFIRM_FRAMES: 3,       // ต้องตรงกันติดกันกี่ครั้งจึงยืนยัน
-  MIN_FACE_SIZE: 110,      // ขนาดใบหน้าขั้นต่ำ (พิกเซล) กันคนที่ยืนไกล
+  KIOSK_KEY: "msw-kiosk-7Hq2xP9vLm4",
+  MATCH_THRESHOLD: 0.5,
+  MATCH_MARGIN: 0.04,
+  CONFIRM_FRAMES: 3,
+  MIN_FACE_SIZE: 110,
   SCAN_INTERVAL_MS: 350,
   RESULT_SHOW_MS: 3500,
   REPEAT_COOLDOWN_MS: 15000,
   PHOTO_CONCURRENCY: 3,
   MODEL_URL: "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/",
 
-  STANDBY_AFTER_MS: 30000,     // ไม่เจอคน 30 วินาที -> สแตนบาย
-  STANDBY_INTERVAL_MS: 800,    // ระหว่างสแตนบายตรวจช้าลงเพื่อลดภาระเครื่อง
+  STANDBY_AFTER_MS: 30000,
+  STANDBY_INTERVAL_MS: 800,
 
   AUTO_SCHEDULE: true,
-  AUTO_START: "06:00",         // เปิดกล้องเอง
-  AUTO_STOP: "18:00",          // ปิดกล้องเอง
+  AUTO_START: "06:00",
+  AUTO_STOP: "18:00",
 
-  TEACHER_GOODBYE_FROM: "15:00",  // ครูสแกนตั้งแต่เวลานี้ -> ไฟล์เสียงขากลับ
-  SPEAK_NAME: false,
-
-  // กำหนดไฟล์เสียง MP3 ทั้ง 5 ไฟล์ของคุณ
-  VOICE_FILES: { 
-    welcomeStudent: "sounds/สวัสดีนักเรียน.mp3", 
-    welcomeTeacher: "sounds/สวัสดีครู.mp3", 
-    goodbyeTeacher: "sounds/ขอบคุณ.mp3", 
-    alreadyStudent: "sounds/Video Project 6.mp3", 
-    error: "sounds/Video Project 9.mp3" 
+  TEACHER_GOODBYE_FROM: "15:00",
+  UNKNOWN_CONFIRM_FRAMES: 3,
+  UNKNOWN_REPEAT_MS: 6000,
+  
+  // เชื่อมโยงไฟล์เสียงทั้ง 5 ไฟล์ในโฟลเดอร์ sounds/
+  SOUND_FILES: {
+    student:    "sounds/student.mp3",
+    teacher:    "sounds/teacher.mp3",
+    teacherBye: "sounds/teacher-bye.mp3",
+    already:    "sounds/already.mp3",
+    unknown:    "sounds/unknown.mp3"
+  },
+  
+  VOICE_TEXT: {
+    student:    "ยินดีต้อนรับค่ะนักเรียน",
+    teacher:    "ยินดีต้อนรับค่ะคุณครู",
+    teacherBye: "ขอให้เดินทางปลอดภัยนะคะคุณครู",
+    already:    "ใบหน้านี้สแกนเรียบร้อยแล้วค่ะ",
+    unknown:    "ไม่พบใบหน้านี้ในระบบค่ะ",
+    error:      "บันทึกไม่สำเร็จ กรุณาลองใหม่ค่ะ"
   },
   ONLINE_TTS_FALLBACK: true,
-
   TEACHER_API_URL: ""
 };
-// =======================================================================
+// =======================================================
 
 function loadPref(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }
 function savePref(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
@@ -183,7 +197,8 @@ const $ = id => document.getElementById(id);
 const state = { students:{}, faces:[], todayMap:{}, today:"", running:false, busy:false,
   candidate:null, candidateCount:0, lastHandled:{}, sound:loadPref('kioskSound','1')!=='0', stream:null, wakeLock:null, failed:[], resultTimer:null,
   volume:initialVolume(), standby:false, lastFaceAt:0, loopGen:0, ready:false, starting:false,
-  lastInWindow:null, autoWant:false, nextAutoTry:0 };
+  lastInWindow:null, autoWant:false, nextAutoTry:0,
+  unknownCount:0, lastUnknownAt:0 };
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function normId(v){ return String(v||'').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\s+/g,'').toUpperCase(); }
@@ -207,6 +222,7 @@ function tickClock(){
   $('date').textContent=now.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Bangkok'});
   if(state.today && bangkokDate()!==state.today){ state.today=bangkokDate(); state.lastHandled={}; loadToday(); }
   checkSchedule();
+  updateSoundHint();
 }
 
 async function apiGet(params){
@@ -286,7 +302,7 @@ async function loadFaces(){
           pending.push({studentId:s.id,photoUrl:s.photoUrl,descriptor:d});
         }catch(e){ state.failed.push({s,reason:e.message}); }
         done++; setProgress(done/total);
-        setStatus(`กำลังวิเคราะห์รูปนักเรียน ${done}/${total} คน (ครั้งแรกจะใช้เวลาสักครู่)`,'info','fa-spinner fa-spin');
+        setStatus(`กำลังวิเคราะห์รูปนักเรียน ${done}/${total} คน`,'info','fa-spinner fa-spin');
         if(pending.length>=10){ const batch=pending.splice(0); apiPost({api:'saveDescriptors',items:batch}).catch(()=>{}); }
       }
     };
@@ -375,11 +391,23 @@ function updateIdle(hasFace){
   if(state.standby) setStatus('โหมดสแตนบาย: รอคนมาสแกน','info','fa-moon');
 }
 
+function trackUnknown(isUnknown){
+  if(!isUnknown){ state.unknownCount=0; return; }
+  state.unknownCount++;
+  const now=Date.now();
+  if(state.unknownCount>=CONFIG.UNKNOWN_CONFIRM_FRAMES && now-state.lastUnknownAt>=CONFIG.UNKNOWN_REPEAT_MS){
+    state.lastUnknownAt=now; state.unknownCount=0;
+    beep('error');
+    playSound('unknown',CONFIG.VOICE_TEXT.unknown);
+  }
+}
+
 async function scanLoop(gen){
   if(!state.running || gen!==state.loopGen) return;
   const v=$('video'), c=$('overlay'), ctx=c.getContext('2d');
   try{
     if(!state.busy && v.readyState>=2){
+      let unknownFace=false;
       const det=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.5})).withFaceLandmarks().withFaceDescriptor();
       ctx.clearRect(0,0,c.width,c.height);
       if(!det){ resetCandidate(); setStatus('พร้อมสแกน กรุณามองกล้องทีละคน','ok','fa-face-smile'); }
@@ -389,17 +417,7 @@ async function scanLoop(gen){
         else{
           const {best,second}=findBest(det.descriptor);
           const ok=best && best.d<CONFIG.MATCH_THRESHOLD && (!second || (second.d-best.d)>=CONFIG.MATCH_MARGIN);
-          if(!ok){ 
-            drawBox(ctx,b,'#ff5252'); 
-            resetCandidate(); 
-            setStatus('ไม่รู้จักใบหน้านี้ กรุณามองกล้องตรง ๆ หรือแจ้งครู','error','fa-user-xmark');
-            // ไฟล์ที่ 5: เมื่อไม่พบใบหน้าในระบบ (ใช้เมื่อตรวจเจอหน้าแต่ไม่รู้จัก)
-            if(!state.unrecognizedPlayed){
-              state.unrecognizedPlayed = true;
-              beep('error'); say('error', "ใบหน้านี้ยังไม่มีในระบบ");
-              setTimeout(()=>{ state.unrecognizedPlayed = false; }, 8000);
-            }
-          }
+          if(!ok){ drawBox(ctx,b,'#ff5252'); resetCandidate(); setStatus('ไม่รู้จักใบหน้านี้ กรุณามองกล้องตรง ๆ หรือแจ้งครู','error','fa-user-xmark'); unknownFace=true; }
           else{
             drawBox(ctx,b,'#69f0ae');
             if(state.candidate===best.id) state.candidateCount++; else { state.candidate=best.id; state.candidateCount=1; }
@@ -410,6 +428,7 @@ async function scanLoop(gen){
         }
       }
       updateIdle(!!det);
+      trackUnknown(unknownFace);
     }
   }catch(e){ console.error(e); }
   setTimeout(()=>scanLoop(gen), state.standby?CONFIG.STANDBY_INTERVAL_MS:CONFIG.SCAN_INTERVAL_MS);
@@ -451,86 +470,148 @@ function showResult(r){
     <div class="r-name">${esc(st.studentName)}</div>
     <div class="r-info">ห้อง ${esc(st.room)} ${st.studentNumber?'• เลขที่ '+esc(st.studentNumber):''} • รหัส ${esc(st.studentId||'')}</div>
     <div class="r-info">สถานะ: <b>${esc(st.status)}</b> • เวลา ${esc(st.time||'')} น.</div>`;
-  
   beep(cls);
   const person=Object.assign({},state.students[normId(st.studentId)]||{},st);
-  const vc=voiceFor(person,already); say(vc.key,vc.text);
+  const key=voiceKeyFor(person,already);
+  playSound(key,CONFIG.VOICE_TEXT[key]);
   setStatus(title+': '+st.studentName,'ok','fa-circle-check');
   holdResult();
 }
 function showError(msg){
   $('result').className='result show error';
   $('result').innerHTML=`<i class="fa-solid fa-triangle-exclamation r-icon"></i><div class="r-title">บันทึกไม่สำเร็จ</div><div class="r-info">${esc(msg)}</div>`;
-  beep('error'); say('error',"บันทึกไม่สำเร็จ");
+  beep('error');
+  playSound(null,CONFIG.VOICE_TEXT.error);
   setStatus(msg,'error','fa-triangle-exclamation'); holdResult();
 }
 
-let audioCtx=null;
-function beep(type){
-  if(!state.sound || state.volume<=0) return;
-  try{
-    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
-    const notes=type==='ok'?[880,1320]:type==='late'?[660,880]:type==='already'?[700]:[300,200];
-    notes.forEach((f,i)=>{
-      const o=audioCtx.createOscillator(), g=audioCtx.createGain(), t=audioCtx.currentTime+i*0.16;
-      o.type='sine'; o.frequency.value=f;
-      g.gain.setValueAtTime(0.25*state.volume,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
-      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+0.16);
-    });
-  }catch(e){}
-}
+// ==================== ระบบเสียง ====================
+const SOUND_LABELS={ student:'นักเรียน', teacher:'ครู (เช้า)', teacherBye:'ครู (เลิกงาน)', already:'สแกนซ้ำ', unknown:'ไม่รู้จักใบหน้า' };
+const snd={ ctx:null, master:null, buffers:{}, status:{}, current:null, htmlAudio:null, testIdx:0, primed:false };
 
-const voiceState={ th:null, unlocked:false, current:null, testIdx:0 };
+function getCtx(){
+  if(!snd.ctx){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    snd.ctx=new AC();
+    snd.master=snd.ctx.createGain();
+    snd.master.gain.value=state.volume;
+    snd.master.connect(snd.ctx.destination);
+  }
+  return snd.ctx;
+}
+function audioReady(){ return !!(snd.ctx && snd.ctx.state==='running'); }
+function updateSoundHint(){ $('soundHint').classList.toggle('show', state.sound && !audioReady()); }
 
-function pickThaiVoice(){
-  if(!('speechSynthesis' in window)) return null;
-  const vs=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)||/thai|ไทย/i.test(v.name));
-  return vs[0]||null;
+function decodeAudio(ctx,buf){
+  return new Promise((ok,fail)=>{
+    try{ const p=ctx.decodeAudioData(buf,ok,fail); if(p&&p.then) p.then(ok,fail); }catch(e){ fail(e); }
+  });
 }
-function refreshVoices(){ voiceState.th=pickThaiVoice(); renderVoiceInfo(); }
-function renderVoiceInfo(){
-  const hasFile=Object.values(CONFIG.VOICE_FILES||{}).some(Boolean);
-  $('voiceInfo').textContent=hasFile?'เสียงพูด: ใช้ไฟล์ MP3 ที่กำหนด':'เสียงพูด: ระบบสังเคราะห์';
+async function preloadSounds(){
+  const ctx=getCtx();
+  const files=CONFIG.SOUND_FILES||{};
+  await Promise.all(Object.keys(SOUND_LABELS).map(async k=>{
+    const url=files[k];
+    if(!url){ snd.status[k]='ไม่ได้ตั้งค่า'; renderSoundInfo(); return; }
+    snd.status[k]='loading'; renderSoundInfo();
+    try{
+      if(!ctx) throw new Error('เบราว์เซอร์ไม่รองรับ');
+      const res=await fetch(encodeURI(url),{cache:'no-cache'});
+      if(!res.ok) throw new Error(res.status===404?'ไม่พบไฟล์':'HTTP '+res.status);
+      snd.buffers[k]=await decodeAudio(ctx,await res.arrayBuffer());
+      snd.status[k]='ok';
+    }catch(e){
+      delete snd.buffers[k];
+      snd.status[k]=(e&&e.message)||'โหลดไม่ได้';
+    }
+    renderSoundInfo();
+  }));
 }
-if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=refreshVoices; }
+function renderSoundInfo(){
+  const parts=Object.keys(SOUND_LABELS).map(k=>{
+    const s=snd.status[k];
+    if(s==='ok') return `<span class="snd-ok">✓ ${SOUND_LABELS[k]}</span>`;
+    if(s==='loading'||!s) return `<span class="snd-wait">… ${SOUND_LABELS[k]}</span>`;
+    return `<span class="snd-bad">✗ ${SOUND_LABELS[k]}</span>`;
+  });
+  $('voiceInfo').innerHTML='ไฟล์เสียง: '+parts.join(' • ');
+}
 
 function unlockAudio(){
-  try{
-    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
-  }catch(e){}
-  if(voiceState.unlocked) return;
-  voiceState.unlocked=true;
-  $('soundHint').classList.remove('show');
-  refreshVoices();
+  const ctx=getCtx();
+  if(ctx && ctx.state!=='running') ctx.resume().then(updateSoundHint).catch(()=>{});
+  if(!snd.primed && 'speechSynthesis' in window){
+    snd.primed=true;
+    try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){}
+  }
+  updateSoundHint();
 }
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
 
 function stopVoice(){
-  try{ if(voiceState.current){ voiceState.current.pause(); voiceState.current=null; } }catch(e){}
+  try{ if(snd.current) snd.current.stop(); }catch(e){}
+  snd.current=null;
+  try{ if(snd.htmlAudio){ snd.htmlAudio.pause(); snd.htmlAudio=null; } }catch(e){}
   try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
 }
-function playUrl(url){
-  return new Promise(resolve=>{
-    let done=false, a=null;
-    const fin=ok=>{ if(done) return; done=true; clearTimeout(to); if(!ok&&a){ try{a.pause();}catch(e){} } resolve(ok); };
-    const to=setTimeout(()=>fin(false),6000);
-    try{
-      a=new Audio(); a.preload='auto'; a.volume=state.volume;
-      a.onplaying=()=>fin(true); a.onerror=()=>fin(false);
-      a.src=url; voiceState.current=a;
-      const p=a.play(); if(p&&p.catch) p.catch(()=>fin(false));
-    }catch(e){ fin(false); }
-  });
-}
-async function say(key,text){
+
+function beep(type){
   if(!state.sound || state.volume<=0) return;
+  const ctx=getCtx();
+  if(!ctx) return;
+  if(ctx.state!=='running'){ ctx.resume().catch(()=>{}); updateSoundHint(); return; }
+  try{
+    const notes=type==='ok'?[880,1320]:type==='late'?[660,880]:type==='already'?[700]:[300,200];
+    notes.forEach((f,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+i*0.16;
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.25,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
+      o.connect(g); g.connect(snd.master); o.start(t); o.stop(t+0.16);
+    });
+  }catch(e){}
+}
+
+function playSound(key,fallbackText,delay=0.35){
+  if(!state.sound || state.volume<=0) return;
+  const ctx=getCtx();
+  if(ctx && ctx.state!=='running'){ ctx.resume().catch(()=>{}); updateSoundHint(); return; }
   stopVoice();
-  await new Promise(r=>setTimeout(r,250));
-  const file=key?(CONFIG.VOICE_FILES||{})[key]:'';
-  if(file && await playUrl(file)) return;
-  if(CONFIG.ONLINE_TTS_FALLBACK) await playUrl('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q='+encodeURIComponent(text));
+  const buf=key && snd.buffers[key];
+  if(ctx && buf){
+    try{
+      const src=ctx.createBufferSource();
+      src.buffer=buf; src.connect(snd.master);
+      src.onended=()=>{ if(snd.current===src) snd.current=null; };
+      src.start(ctx.currentTime+delay);
+      snd.current=src;
+      return;
+    }catch(e){}
+  }
+  if(fallbackText) setTimeout(()=>speakFallback(fallbackText),delay*1000);
+}
+function pickThaiVoice(){
+  if(!('speechSynthesis' in window)) return null;
+  const vs=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)||/thai|ไทย/i.test(v.name));
+  const score=v=>(/premwadee/i.test(v.name)?50:0)+(/natural|online|neural/i.test(v.name)?20:0);
+  return vs.sort((a,b)=>score(b)-score(a))[0]||null;
+}
+function speakFallback(text){
+  const v=pickThaiVoice();
+  if(v){
+    try{
+      const u=new SpeechSynthesisUtterance(text);
+      u.voice=v; u.lang=v.lang||'th-TH'; u.volume=state.volume;
+      speechSynthesis.resume(); speechSynthesis.speak(u);
+      return;
+    }catch(e){}
+  }
+  if(CONFIG.ONLINE_TTS_FALLBACK){
+    try{
+      const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q='+encodeURIComponent(text));
+      a.volume=state.volume; snd.htmlAudio=a; a.play().catch(()=>{});
+    }catch(e){}
+  }
 }
 
 function isTeacher(p){
@@ -538,26 +619,20 @@ function isTeacher(p){
   const r=String(p.role||p.type||p.personType||p.position||'').trim().toLowerCase();
   return r==='teacher'||r==='staff'||/ครู|อาจารย์|บุคลากร/.test(r);
 }
-
-function voiceFor(person,already){
-  const V=CONFIG.VOICE_FILES;
-  // ไฟล์ที่ 4: สแกนซ้ำ / เช็คชื่อไปแล้ววันนี้
-  if(already) return {key:'alreadyStudent', text:'เช็คชื่อไปแล้ววันนี้'};
-  
+function voiceKeyFor(person,already){
   if(isTeacher(person)){
-    // ไฟล์ที่ 3: ครูสแกนหลังเลิกงาน (ตั้งแต่ 15:00 น. เป็นต้นไป)
-    if(bangkokMinutes()>=hmToMin(CONFIG.TEACHER_GOODBYE_FROM)) return {key:'goodbyeTeacher', text:'ขอให้เดินทางปลอดภัยนะคะคุณครู'};
-    // ไฟล์ที่ 2: ครูสแกนช่วงเช้า
-    return {key:'welcomeTeacher', text:'ยินดีต้อนรับค่ะคุณครู'};
+    if(bangkokMinutes()>=hmToMin(CONFIG.TEACHER_GOODBYE_FROM)) return 'teacherBye';
+    if(already) return 'already';
+    return 'teacher';
   }
-  
-  // ไฟล์ที่ 1: นักเรียนสแกนหน้าเสร็จ
-  return {key:'welcomeStudent', text:'ยินดีต้อนรับค่ะนักเรียน'};
+  if(already) return 'already';
+  return 'student';
 }
 
 function renderSound(){
   $('btnSound').innerHTML=state.sound?'<i class="fa-solid fa-volume-high"></i> เสียง: เปิด':'<i class="fa-solid fa-volume-xmark"></i> เสียง: ปิด';
   $('volLabel').textContent=Math.round(state.volume*100)+'%';
+  updateSoundHint();
 }
 function toggleSound(){
   state.sound=!state.sound; savePref('kioskSound',state.sound?'1':'0');
@@ -567,15 +642,22 @@ function toggleSound(){
 function changeVolume(d){
   state.volume=Math.round(Math.min(1,Math.max(0,state.volume+d))*10)/10;
   savePref('kioskVolume',state.volume);
-  if(voiceState.current) voiceState.current.volume=state.volume;
+  if(snd.master) snd.master.gain.value=state.volume;
+  if(snd.htmlAudio) snd.htmlAudio.volume=state.volume;
   renderSound();
   if(state.sound && state.volume>0) beep('already');
 }
-function testVoice(){
-  unlockAudio();
+async function testVoice(){
+  const ctx=getCtx();
+  try{ if(ctx && ctx.state!=='running') await ctx.resume(); }catch(e){}
+  updateSoundHint();
   if(!state.sound){ state.sound=true; savePref('kioskSound','1'); renderSound(); }
-  say('welcomeStudent', 'ทดสอบเสียงนักเรียน');
+  const keys=Object.keys(SOUND_LABELS);
+  const k=keys[snd.testIdx++ % keys.length];
+  setStatus('ทดสอบเสียง: '+SOUND_LABELS[k],'info','fa-volume-high');
+  playSound(k,CONFIG.VOICE_TEXT[k],0.05);
 }
+// =============================================================
 
 function toggleFull(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); }
 async function requestWakeLock(){ try{ if('wakeLock' in navigator) state.wakeLock=await navigator.wakeLock.request('screen'); }catch(e){} }
@@ -598,7 +680,7 @@ async function startScanning(auto){
     $('camMsg').style.display='none';
     $('btnStart').style.display='none';
     $('btnStop').style.display='inline-flex';
-    exitStandby(); state.lastFaceAt=Date.now();
+    exitStandby(); state.lastFaceAt=Date.now(); state.unknownCount=0;
     state.running=true; requestWakeLock(); beep('already');
     state.loopGen++; scanLoop(state.loopGen);
   }catch(e){
@@ -614,7 +696,7 @@ function stopScanning(auto){
   state.running=false; state.loopGen++;
   stopCamera(); $('video').srcObject=null;
   const c=$('overlay'); c.getContext('2d').clearRect(0,0,c.width,c.height);
-  exitStandby(); resetCandidate();
+  exitStandby(); resetCandidate(); state.unknownCount=0;
   clearTimeout(state.resultTimer); $('result').className='result'; state.busy=false;
   if(state.wakeLock){ state.wakeLock.release().catch(()=>{}); state.wakeLock=null; }
   $('camMsg').style.display='flex';
@@ -644,9 +726,10 @@ function checkSchedule(){
 }
 
 async function init(){
+  getCtx();
   renderSound();
-  refreshVoices(); setTimeout(refreshVoices,1500);
-  if(!(navigator.userActivation && navigator.userActivation.hasBeenActive)) $('soundHint').classList.add('show');
+  preloadSounds();
+  if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{}; }
   if(CONFIG.AUTO_SCHEDULE) $('scheduleNote').textContent=`เปิดกล้องอัตโนมัติ ${CONFIG.AUTO_START} น. • ปิดอัตโนมัติ ${CONFIG.AUTO_STOP} น. • ไม่พบคน ${Math.round(CONFIG.STANDBY_AFTER_MS/1000)} วินาที = สแตนบาย`;
   tickClock(); setInterval(tickClock,1000);
   if(CONFIG.API_URL.indexOf('/exec')<0){ setStatus('ยังไม่ได้ใส่ API_URL ในส่วน CONFIG','error','fa-triangle-exclamation'); return; }
