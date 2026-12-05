@@ -47,11 +47,12 @@
   .result.error .r-icon{font-size:70px;color:#ff8a80}
   .r-name{font-size:clamp(22px,4vw,30px);font-weight:800}
   .r-info{font-size:17px;color:#e8f5e9}
-  .actions{display:flex;justify-content:center;gap:10px;margin:18px 0}
+  .actions{display:flex;justify-content:center;gap:10px;margin:18px 0;flex-wrap:wrap}
   .btn{border:none;border-radius:16px;padding:14px 30px;font-size:19px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:10px;
     background:linear-gradient(to bottom,#ffe082,#ffb300);color:#3e2723;box-shadow:0 5px 0 #a66d00,0 8px 18px rgba(0,0,0,.35)}
   .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a66d00}
   .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.stop{background:linear-gradient(to bottom,#ef9a9a,#e53935);color:#fff;box-shadow:0 5px 0 #8e0000,0 8px 18px rgba(0,0,0,.35)}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
   .stat{background:rgba(0,0,0,.45);border:2px solid var(--gold2);border-radius:14px;text-align:center;padding:10px 6px}
   .stat b{display:block;font-size:26px;color:var(--gold)}
@@ -64,10 +65,19 @@
   .rec .n{flex:1}
   .badge{padding:2px 10px;border-radius:10px;font-size:13px;font-weight:700}
   .b-มา{background:#2e7d32}.b-สาย{background:#ef6c00}.b-ลา{background:#1565c0}.b-ขาด{background:#c62828}
-  .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px;align-items:center}
   .tools select,.tools button{background:rgba(0,0,0,.5);color:#fff;border:2px solid var(--gold2);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer}
   .foot{text-align:center;font-size:13px;opacity:.85;margin-top:12px}
   .muted{opacity:.7;font-size:14px;text-align:center;padding:6px}
+  .standby{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.82);color:#ffeb99;text-align:center;z-index:4;font-size:22px;font-weight:800;padding:20px}
+  .standby.show{display:flex}
+  .standby i{font-size:64px;color:var(--gold);animation:breath 3s ease-in-out infinite}
+  .standby small{font-size:16px;font-weight:600;opacity:.85}
+  @keyframes breath{0%,100%{opacity:.35}50%{opacity:1}}
+  .sound-hint{display:none;margin:-6px auto 14px;max-width:560px;text-align:center;background:rgba(255,213,79,.18);border:2px dashed var(--gold);border-radius:12px;padding:8px 12px;color:#ffeb99;font-weight:700;cursor:pointer}
+  .sound-hint.show{display:block}
+  .vol{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.35);border-radius:12px;padding:2px}
+  #volLabel{min-width:52px;text-align:center;font-weight:800;color:var(--gold)}
   @media (max-width:560px){.frame{padding:18px 12px}.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:20px}}
 </style>
 </head>
@@ -81,18 +91,21 @@
   <div class="clock-box"><div id="clock">--:--:-- น.</div><div id="date"></div></div>
 
   <div id="status" class="status"><span><i class="fa-solid fa-spinner fa-spin"></i> กำลังเตรียมระบบ...</span></div>
+  <div id="soundHint" class="sound-hint" onclick="unlockAudio()"><i class="fa-solid fa-hand-pointer"></i> แตะตรงนี้ 1 ครั้งเพื่อเปิดเสียงพูด (เบราว์เซอร์บังคับให้แตะก่อน)</div>
   <div id="progress" class="progress"><div></div></div>
 
   <div id="cam" class="cam">
     <video id="video" autoplay muted playsinline></video>
     <canvas id="overlay"></canvas>
     <div class="guide"></div>
+    <div id="standby" class="standby"><i class="fa-solid fa-moon"></i><div>โหมดสแตนบาย</div><small>เดินเข้ามามองกล้อง ระบบจะกลับมาทำงานทันที</small></div>
     <div id="camMsg" class="cam-msg"><i class="fa-solid fa-camera"></i><p>รอระบบพร้อม แล้วกดปุ่ม "เริ่มสแกนใบหน้า"</p></div>
     <div id="result" class="result"></div>
   </div>
 
   <div class="actions">
     <button id="btnStart" class="btn" disabled onclick="startScanning()"><i class="fa-solid fa-play"></i> เริ่มสแกนใบหน้า</button>
+    <button id="btnStop" class="btn stop" style="display:none" onclick="stopScanning(false)"><i class="fa-solid fa-stop"></i> หยุดสแกน</button>
     <button id="btnRetry" class="btn" style="display:none" onclick="location.reload()"><i class="fa-solid fa-rotate"></i> ลองใหม่</button>
   </div>
 
@@ -109,10 +122,18 @@
   <div class="tools">
     <select id="camSelect" onchange="if(state.running) startCamera()"><option value="">กล้องหน้า (ค่าเริ่มต้น)</option></select>
     <button id="btnSound" onclick="toggleSound()"><i class="fa-solid fa-volume-high"></i> เสียง: เปิด</button>
+    <span class="vol">
+      <button onclick="changeVolume(-0.1)" title="ลดเสียง"><i class="fa-solid fa-volume-low"></i> −</button>
+      <span id="volLabel">100%</span>
+      <button onclick="changeVolume(0.1)" title="เพิ่มเสียง"><i class="fa-solid fa-volume-high"></i> +</button>
+    </span>
+    <button onclick="testVoice()"><i class="fa-solid fa-comment-dots"></i> ทดสอบเสียงพูด</button>
     <button onclick="reloadFaces()"><i class="fa-solid fa-arrows-rotate"></i> โหลดข้อมูลใบหน้าใหม่</button>
     <button onclick="toggleFull()"><i class="fa-solid fa-expand"></i> เต็มจอ</button>
   </div>
   <p class="foot" id="footNote">เช็คชื่อประจำวันเท่านั้น</p>
+  <p class="foot" id="scheduleNote"></p>
+  <p class="foot" id="voiceInfo"></p>
 </div>
 
 <script>
@@ -128,13 +149,41 @@ const CONFIG = {
   RESULT_SHOW_MS: 3500,
   REPEAT_COOLDOWN_MS: 15000,
   PHOTO_CONCURRENCY: 3,
-  MODEL_URL: "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/"
+  MODEL_URL: "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/",
+
+  STANDBY_AFTER_MS: 30000,     // ไม่เจอคน 30 วินาที -> สแตนบาย
+  STANDBY_INTERVAL_MS: 800,    // ระหว่างสแตนบายตรวจช้าลงเพื่อลดภาระเครื่อง
+
+  AUTO_SCHEDULE: true,
+  AUTO_START: "06:00",         // เปิดกล้องเอง
+  AUTO_STOP: "18:00",          // ปิดกล้องเอง
+
+  TEACHER_GOODBYE_FROM: "15:00",  // ครูสแกนตั้งแต่เวลานี้ -> ไฟล์เสียงขากลับ
+  SPEAK_NAME: false,
+
+  // กำหนดไฟล์เสียง MP3 ทั้ง 5 ไฟล์ของคุณ
+  VOICE_FILES: { 
+    welcomeStudent: "sounds/สวัสดีนักเรียน.mp3", 
+    welcomeTeacher: "sounds/สวัสดีครู.mp3", 
+    goodbyeTeacher: "sounds/ขอบคุณ.mp3", 
+    alreadyStudent: "sounds/Video Project 6.mp3", 
+    error: "sounds/Video Project 9.mp3" 
+  },
+  ONLINE_TTS_FALLBACK: true,
+
+  TEACHER_API_URL: ""
 };
 // =======================================================================
 
+function loadPref(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }
+function savePref(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
+function initialVolume(){ const v=parseFloat(loadPref('kioskVolume','1')); return isNaN(v)?1:Math.min(1,Math.max(0,v)); }
+
 const $ = id => document.getElementById(id);
 const state = { students:{}, faces:[], todayMap:{}, today:"", running:false, busy:false,
-  candidate:null, candidateCount:0, lastHandled:{}, sound:true, stream:null, wakeLock:null, failed:[], resultTimer:null };
+  candidate:null, candidateCount:0, lastHandled:{}, sound:loadPref('kioskSound','1')!=='0', stream:null, wakeLock:null, failed:[], resultTimer:null,
+  volume:initialVolume(), standby:false, lastFaceAt:0, loopGen:0, ready:false, starting:false,
+  lastInWindow:null, autoWant:false, nextAutoTry:0 };
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function normId(v){ return String(v||'').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\s+/g,'').toUpperCase(); }
@@ -142,15 +191,24 @@ function setStatus(text,type='info',icon='fa-circle-info'){ const el=$('status')
 function setProgress(p){ const w=$('progress'); if(p==null){ w.style.display='none'; return; } w.style.display='block'; w.firstElementChild.style.width=Math.round(p*100)+'%'; }
 function bangkokDate(){ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}); }
 
-// ---------- นาฬิกา ----------
+function hmToMin(s){ const p=String(s).split(':').map(Number); return (p[0]||0)*60+(p[1]||0); }
+function bangkokMinutes(){
+  const t=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  return hmToMin(t);
+}
+function inWorkWindow(){
+  const n=bangkokMinutes(), a=hmToMin(CONFIG.AUTO_START), b=hmToMin(CONFIG.AUTO_STOP);
+  return a<=b ? (n>=a && n<b) : (n>=a || n<b);
+}
+
 function tickClock(){
   const now=new Date();
   $('clock').textContent=now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Asia/Bangkok'})+' น.';
   $('date').textContent=now.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Bangkok'});
   if(state.today && bangkokDate()!==state.today){ state.today=bangkokDate(); state.lastHandled={}; loadToday(); }
+  checkSchedule();
 }
 
-// ---------- เชื่อมต่อ Apps Script ----------
 async function apiGet(params){
   const qs=new URLSearchParams(Object.assign({},params,{key:CONFIG.KIOSK_KEY}));
   const res=await fetch(CONFIG.API_URL+'?'+qs.toString(),{redirect:'follow'});
@@ -170,7 +228,6 @@ function connectErrorText(e){
   return m;
 }
 
-// ---------- โมเดล AI ----------
 async function loadModels(){
   setStatus('กำลังโหลดโมเดล AI จดจำใบหน้า...','info','fa-spinner fa-spin');
   try{ await faceapi.tf.setBackend('webgl'); await faceapi.tf.ready(); }catch(e){}
@@ -184,7 +241,7 @@ async function loadModels(){
 }
 
 function loadImage(src){
-  return new Promise((ok,fail)=>{ const img=new Image(); img.onload=()=>ok(img); img.onerror=()=>fail(new Error('เปิดไฟล์รูปไม่ได้ (อาจเป็นไฟล์ HEIC)')); img.src=src; });
+  return new Promise((ok,fail)=>{ const img=new Image(); img.onload=()=>ok(img); img.onerror=()=>fail(new Error('เปิดไฟล์รูปไม่ได้')); img.src=src; });
 }
 function toCanvas(img,max=800){
   const s=Math.min(1,max/Math.max(img.width,img.height));
@@ -200,7 +257,6 @@ async function descriptorFromPhoto(s){
   return Array.from(det.descriptor);
 }
 
-// ---------- โหลดข้อมูลใบหน้านักเรียน ----------
 async function loadFaces(){
   setStatus('กำลังโหลดรายชื่อนักเรียน...','info','fa-spinner fa-spin');
   const [st,ds]=await Promise.all([apiGet({api:'students'}),apiGet({api:'descriptors'})]);
@@ -251,7 +307,6 @@ async function loadToday(){
   }catch(e){ console.warn(e); }
 }
 
-// ---------- แสดงผล ----------
 function renderStats(){
   const recs=Object.values(state.todayMap);
   $('stFaces').textContent=state.faces.length+'/'+Object.keys(state.students).length;
@@ -270,12 +325,11 @@ function renderFailed(){
   $('failedList').innerHTML=state.failed.map(f=>`<div class="rec"><span class="n">${esc(f.s.studentName)} <small>(${esc(f.s.room)})</small></span><small>${esc(f.reason)}</small></div>`).join('');
 }
 
-// ---------- กล้อง ----------
 function cameraErrorText(e){
   if(!window.isSecureContext) return 'ต้องเปิดผ่านลิงก์ https (GitHub Pages)';
-  if(e.name==='NotAllowedError') return 'ยังไม่ได้อนุญาตให้ใช้กล้อง (กดรูปกล้องที่แถบที่อยู่แล้วเลือกอนุญาต)';
+  if(e.name==='NotAllowedError') return 'ยังไม่ได้อนุญาตให้ใช้กล้อง';
   if(e.name==='NotFoundError') return 'ไม่พบกล้องในเครื่องนี้';
-  if(e.name==='NotReadableError') return 'กล้องถูกโปรแกรมอื่นใช้อยู่ ให้ปิดโปรแกรมนั้นก่อน';
+  if(e.name==='NotReadableError') return 'กล้องถูกโปรแกรมอื่นใช้อยู่';
   return e.message||e.name;
 }
 function stopCamera(){ if(state.stream){ state.stream.getTracks().forEach(t=>t.stop()); state.stream=null; } }
@@ -300,7 +354,6 @@ async function listCameras(){
   }catch(e){}
 }
 
-// ---------- จับคู่ใบหน้า ----------
 function findBest(desc){
   let best=null, second=null;
   for(const f of state.faces){
@@ -313,8 +366,17 @@ function findBest(desc){
 function drawBox(ctx,b,color){ ctx.lineWidth=5; ctx.strokeStyle=color; ctx.strokeRect(b.x,b.y,b.width,b.height); }
 function resetCandidate(){ state.candidate=null; state.candidateCount=0; }
 
-async function scanLoop(){
-  if(!state.running) return;
+function enterStandby(){ state.standby=true; $('standby').classList.add('show'); }
+function exitStandby(){ state.standby=false; $('standby').classList.remove('show'); }
+function updateIdle(hasFace){
+  const now=Date.now();
+  if(hasFace){ state.lastFaceAt=now; if(state.standby) exitStandby(); return; }
+  if(!state.standby && now-state.lastFaceAt>=CONFIG.STANDBY_AFTER_MS) enterStandby();
+  if(state.standby) setStatus('โหมดสแตนบาย: รอคนมาสแกน','info','fa-moon');
+}
+
+async function scanLoop(gen){
+  if(!state.running || gen!==state.loopGen) return;
   const v=$('video'), c=$('overlay'), ctx=c.getContext('2d');
   try{
     if(!state.busy && v.readyState>=2){
@@ -327,7 +389,17 @@ async function scanLoop(){
         else{
           const {best,second}=findBest(det.descriptor);
           const ok=best && best.d<CONFIG.MATCH_THRESHOLD && (!second || (second.d-best.d)>=CONFIG.MATCH_MARGIN);
-          if(!ok){ drawBox(ctx,b,'#ff5252'); resetCandidate(); setStatus('ไม่รู้จักใบหน้านี้ กรุณามองกล้องตรง ๆ หรือแจ้งครู','error','fa-user-xmark'); }
+          if(!ok){ 
+            drawBox(ctx,b,'#ff5252'); 
+            resetCandidate(); 
+            setStatus('ไม่รู้จักใบหน้านี้ กรุณามองกล้องตรง ๆ หรือแจ้งครู','error','fa-user-xmark');
+            // ไฟล์ที่ 5: เมื่อไม่พบใบหน้าในระบบ (ใช้เมื่อตรวจเจอหน้าแต่ไม่รู้จัก)
+            if(!state.unrecognizedPlayed){
+              state.unrecognizedPlayed = true;
+              beep('error'); say('error', "ใบหน้านี้ยังไม่มีในระบบ");
+              setTimeout(()=>{ state.unrecognizedPlayed = false; }, 8000);
+            }
+          }
           else{
             drawBox(ctx,b,'#69f0ae');
             if(state.candidate===best.id) state.candidateCount++; else { state.candidate=best.id; state.candidateCount=1; }
@@ -337,12 +409,12 @@ async function scanLoop(){
           }
         }
       }
+      updateIdle(!!det);
     }
   }catch(e){ console.error(e); }
-  setTimeout(scanLoop,CONFIG.SCAN_INTERVAL_MS);
+  setTimeout(()=>scanLoop(gen), state.standby?CONFIG.STANDBY_INTERVAL_MS:CONFIG.SCAN_INTERVAL_MS);
 }
 
-// ---------- บันทึกเช็คชื่อ ----------
 async function handleMatch(id){
   const now=Date.now();
   if(state.lastHandled[id] && now-state.lastHandled[id]<CONFIG.REPEAT_COOLDOWN_MS) return;
@@ -365,8 +437,8 @@ async function handleMatch(id){
 }
 
 function holdResult(){
-  state.busy=true; clearTimeout(state.resultTimer);
-  state.resultTimer=setTimeout(()=>{ $('result').className='result'; state.busy=false; },CONFIG.RESULT_SHOW_MS);
+  state.busy=true; state.lastFaceAt=Date.now(); clearTimeout(state.resultTimer);
+  state.resultTimer=setTimeout(()=>{ $('result').className='result'; state.busy=false; state.lastFaceAt=Date.now(); },CONFIG.RESULT_SHOW_MS);
 }
 function showResult(r){
   const st=r.student, already=!!r.already;
@@ -379,42 +451,132 @@ function showResult(r){
     <div class="r-name">${esc(st.studentName)}</div>
     <div class="r-info">ห้อง ${esc(st.room)} ${st.studentNumber?'• เลขที่ '+esc(st.studentNumber):''} • รหัส ${esc(st.studentId||'')}</div>
     <div class="r-info">สถานะ: <b>${esc(st.status)}</b> • เวลา ${esc(st.time||'')} น.</div>`;
+  
   beep(cls);
-  speak(already?`${st.studentName} เช็คชื่อแล้ว`:(st.status==='สาย'?`${st.studentName} มาสาย`:`สวัสดี ${st.studentName}`));
+  const person=Object.assign({},state.students[normId(st.studentId)]||{},st);
+  const vc=voiceFor(person,already); say(vc.key,vc.text);
   setStatus(title+': '+st.studentName,'ok','fa-circle-check');
   holdResult();
 }
 function showError(msg){
   $('result').className='result show error';
   $('result').innerHTML=`<i class="fa-solid fa-triangle-exclamation r-icon"></i><div class="r-title">บันทึกไม่สำเร็จ</div><div class="r-info">${esc(msg)}</div>`;
-  beep('error'); setStatus(msg,'error','fa-triangle-exclamation'); holdResult();
+  beep('error'); say('error',"บันทึกไม่สำเร็จ");
+  setStatus(msg,'error','fa-triangle-exclamation'); holdResult();
 }
 
-// ---------- เสียง ----------
 let audioCtx=null;
 function beep(type){
-  if(!state.sound) return;
+  if(!state.sound || state.volume<=0) return;
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
     const notes=type==='ok'?[880,1320]:type==='late'?[660,880]:type==='already'?[700]:[300,200];
     notes.forEach((f,i)=>{
       const o=audioCtx.createOscillator(), g=audioCtx.createGain(), t=audioCtx.currentTime+i*0.16;
       o.type='sine'; o.frequency.value=f;
-      g.gain.setValueAtTime(0.25,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
+      g.gain.setValueAtTime(0.25*state.volume,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.15);
       o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+0.16);
     });
   }catch(e){}
 }
-function speak(text){
-  if(!state.sound||!('speechSynthesis' in window)) return;
-  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='th-TH'; speechSynthesis.speak(u); }catch(e){}
+
+const voiceState={ th:null, unlocked:false, current:null, testIdx:0 };
+
+function pickThaiVoice(){
+  if(!('speechSynthesis' in window)) return null;
+  const vs=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)||/thai|ไทย/i.test(v.name));
+  return vs[0]||null;
 }
-function toggleSound(){
-  state.sound=!state.sound;
-  $('btnSound').innerHTML=state.sound?'<i class="fa-solid fa-volume-high"></i> เสียง: เปิด':'<i class="fa-solid fa-volume-xmark"></i> เสียง: ปิด';
+function refreshVoices(){ voiceState.th=pickThaiVoice(); renderVoiceInfo(); }
+function renderVoiceInfo(){
+  const hasFile=Object.values(CONFIG.VOICE_FILES||{}).some(Boolean);
+  $('voiceInfo').textContent=hasFile?'เสียงพูด: ใช้ไฟล์ MP3 ที่กำหนด':'เสียงพูด: ระบบสังเคราะห์';
+}
+if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=refreshVoices; }
+
+function unlockAudio(){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
+  }catch(e){}
+  if(voiceState.unlocked) return;
+  voiceState.unlocked=true;
+  $('soundHint').classList.remove('show');
+  refreshVoices();
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
+
+function stopVoice(){
+  try{ if(voiceState.current){ voiceState.current.pause(); voiceState.current=null; } }catch(e){}
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+}
+function playUrl(url){
+  return new Promise(resolve=>{
+    let done=false, a=null;
+    const fin=ok=>{ if(done) return; done=true; clearTimeout(to); if(!ok&&a){ try{a.pause();}catch(e){} } resolve(ok); };
+    const to=setTimeout(()=>fin(false),6000);
+    try{
+      a=new Audio(); a.preload='auto'; a.volume=state.volume;
+      a.onplaying=()=>fin(true); a.onerror=()=>fin(false);
+      a.src=url; voiceState.current=a;
+      const p=a.play(); if(p&&p.catch) p.catch(()=>fin(false));
+    }catch(e){ fin(false); }
+  });
+}
+async function say(key,text){
+  if(!state.sound || state.volume<=0) return;
+  stopVoice();
+  await new Promise(r=>setTimeout(r,250));
+  const file=key?(CONFIG.VOICE_FILES||{})[key]:'';
+  if(file && await playUrl(file)) return;
+  if(CONFIG.ONLINE_TTS_FALLBACK) await playUrl('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q='+encodeURIComponent(text));
 }
 
-// ---------- เครื่องมือ ----------
+function isTeacher(p){
+  if(!p) return false;
+  const r=String(p.role||p.type||p.personType||p.position||'').trim().toLowerCase();
+  return r==='teacher'||r==='staff'||/ครู|อาจารย์|บุคลากร/.test(r);
+}
+
+function voiceFor(person,already){
+  const V=CONFIG.VOICE_FILES;
+  // ไฟล์ที่ 4: สแกนซ้ำ / เช็คชื่อไปแล้ววันนี้
+  if(already) return {key:'alreadyStudent', text:'เช็คชื่อไปแล้ววันนี้'};
+  
+  if(isTeacher(person)){
+    // ไฟล์ที่ 3: ครูสแกนหลังเลิกงาน (ตั้งแต่ 15:00 น. เป็นต้นไป)
+    if(bangkokMinutes()>=hmToMin(CONFIG.TEACHER_GOODBYE_FROM)) return {key:'goodbyeTeacher', text:'ขอให้เดินทางปลอดภัยนะคะคุณครู'};
+    // ไฟล์ที่ 2: ครูสแกนช่วงเช้า
+    return {key:'welcomeTeacher', text:'ยินดีต้อนรับค่ะคุณครู'};
+  }
+  
+  // ไฟล์ที่ 1: นักเรียนสแกนหน้าเสร็จ
+  return {key:'welcomeStudent', text:'ยินดีต้อนรับค่ะนักเรียน'};
+}
+
+function renderSound(){
+  $('btnSound').innerHTML=state.sound?'<i class="fa-solid fa-volume-high"></i> เสียง: เปิด':'<i class="fa-solid fa-volume-xmark"></i> เสียง: ปิด';
+  $('volLabel').textContent=Math.round(state.volume*100)+'%';
+}
+function toggleSound(){
+  state.sound=!state.sound; savePref('kioskSound',state.sound?'1':'0');
+  if(!state.sound) stopVoice();
+  renderSound();
+}
+function changeVolume(d){
+  state.volume=Math.round(Math.min(1,Math.max(0,state.volume+d))*10)/10;
+  savePref('kioskVolume',state.volume);
+  if(voiceState.current) voiceState.current.volume=state.volume;
+  renderSound();
+  if(state.sound && state.volume>0) beep('already');
+}
+function testVoice(){
+  unlockAudio();
+  if(!state.sound){ state.sound=true; savePref('kioskSound','1'); renderSound(); }
+  say('welcomeStudent', 'ทดสอบเสียงนักเรียน');
+}
+
 function toggleFull(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); }
 async function requestWakeLock(){ try{ if('wakeLock' in navigator) state.wakeLock=await navigator.wakeLock.request('screen'); }catch(e){} }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&state.running) requestWakeLock(); });
@@ -426,23 +588,66 @@ async function reloadFaces(){
   state.busy=false;
 }
 
-async function startScanning(){
+async function startScanning(auto){
+  if(state.running || state.starting) return;
+  state.starting=true;
   $('btnStart').disabled=true;
   try{
-    setStatus('กำลังเปิดกล้อง...','info','fa-spinner fa-spin');
+    setStatus(auto?'ถึงเวลาเปิดระบบอัตโนมัติ กำลังเปิดกล้อง...':'กำลังเปิดกล้อง...','info','fa-spinner fa-spin');
     await startCamera();
     $('camMsg').style.display='none';
     $('btnStart').style.display='none';
+    $('btnStop').style.display='inline-flex';
+    exitStandby(); state.lastFaceAt=Date.now();
     state.running=true; requestWakeLock(); beep('already');
-    scanLoop();
+    state.loopGen++; scanLoop(state.loopGen);
   }catch(e){
     $('btnStart').disabled=false;
     setStatus('ไม่สามารถเปิดกล้องได้: '+cameraErrorText(e),'error','fa-triangle-exclamation');
   }
+  state.starting=false;
 }
 
-// ---------- เริ่มระบบ ----------
+function stopScanning(auto){
+  if(!auto) state.autoWant=false;
+  if(!state.running) return;
+  state.running=false; state.loopGen++;
+  stopCamera(); $('video').srcObject=null;
+  const c=$('overlay'); c.getContext('2d').clearRect(0,0,c.width,c.height);
+  exitStandby(); resetCandidate();
+  clearTimeout(state.resultTimer); $('result').className='result'; state.busy=false;
+  if(state.wakeLock){ state.wakeLock.release().catch(()=>{}); state.wakeLock=null; }
+  $('camMsg').style.display='flex';
+  $('camMsg').querySelector('p').textContent=auto
+    ?`ปิดระบบอัตโนมัติแล้ว (${CONFIG.AUTO_STOP} น.) ระบบจะเปิดกล้องเองเวลา ${CONFIG.AUTO_START} น.`
+    :'หยุดสแกนแล้ว กดปุ่ม "เริ่มสแกนใบหน้า" เพื่อเริ่มใหม่';
+  $('btnStop').style.display='none';
+  $('btnStart').style.display='inline-flex'; $('btnStart').disabled=false;
+  setStatus(auto?'ปิดการสแกนอัตโนมัติแล้ว':'หยุดการสแกนแล้ว','info','fa-power-off');
+}
+
+function checkSchedule(){
+  if(!CONFIG.AUTO_SCHEDULE || !state.ready) return;
+  const inWin=inWorkWindow();
+  if(state.lastInWindow===null){
+    state.lastInWindow=inWin; state.autoWant=inWin;
+    if(!inWin && !state.running) $('camMsg').querySelector('p').textContent=`ระบบจะเปิดกล้องเองเวลา ${CONFIG.AUTO_START} น. หรือกดปุ่ม "เริ่มสแกนใบหน้า" ได้ทันที`;
+  }else if(inWin!==state.lastInWindow){
+    state.lastInWindow=inWin;
+    if(inWin){ state.autoWant=true; state.nextAutoTry=0; }
+    else { state.autoWant=false; stopScanning(true); }
+  }
+  if(inWin && state.autoWant && !state.running && !state.starting && Date.now()>=state.nextAutoTry){
+    state.nextAutoTry=Date.now()+60000;
+    startScanning(true);
+  }
+}
+
 async function init(){
+  renderSound();
+  refreshVoices(); setTimeout(refreshVoices,1500);
+  if(!(navigator.userActivation && navigator.userActivation.hasBeenActive)) $('soundHint').classList.add('show');
+  if(CONFIG.AUTO_SCHEDULE) $('scheduleNote').textContent=`เปิดกล้องอัตโนมัติ ${CONFIG.AUTO_START} น. • ปิดอัตโนมัติ ${CONFIG.AUTO_STOP} น. • ไม่พบคน ${Math.round(CONFIG.STANDBY_AFTER_MS/1000)} วินาที = สแตนบาย`;
   tickClock(); setInterval(tickClock,1000);
   if(CONFIG.API_URL.indexOf('/exec')<0){ setStatus('ยังไม่ได้ใส่ API_URL ในส่วน CONFIG','error','fa-triangle-exclamation'); return; }
   try{
@@ -457,6 +662,7 @@ async function init(){
     setStatus(`พร้อมใช้งาน: ข้อมูลใบหน้า ${state.faces.length} คน กดปุ่มเริ่มสแกน`,'ok','fa-circle-check');
     $('camMsg').querySelector('p').textContent='กดปุ่ม "เริ่มสแกนใบหน้า" เพื่อเปิดกล้อง';
     $('btnStart').disabled=false;
+    state.ready=true; checkSchedule();
   }catch(e){
     setProgress(null);
     setStatus(connectErrorText(e),'error','fa-triangle-exclamation');
@@ -466,4 +672,4 @@ async function init(){
 init();
 </script>
 </body>
-</html> 
+</html>
