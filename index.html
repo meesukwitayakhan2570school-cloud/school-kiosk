@@ -17,9 +17,7 @@
     background:var(--pattern),radial-gradient(circle at top,#1f5e24,#0b2e0f 75%);background-size:72px 72px,cover;background-attachment:fixed}
   .frame{width:100%;max-width:1280px;border:4px solid var(--gold);border-radius:22px;padding:10px 14px 14px;
     background:rgba(6,40,10,.55);box-shadow:0 15px 40px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.25)}
-
   .stage{display:flex;flex-direction:column;gap:8px;height:calc(100vh - 42px);height:calc(100dvh - 42px);min-height:420px}
-
   .top{display:flex;align-items:center;gap:12px;padding-bottom:8px;border-bottom:5px double var(--gold2);flex-shrink:0}
   .logo{width:56px;height:56px;flex-shrink:0;border-radius:50%;border:3px solid var(--gold);background:#fff;overflow:hidden;box-shadow:0 0 14px rgba(255,213,79,.45)}
   .logo img{width:100%;height:100%;object-fit:cover}
@@ -29,7 +27,6 @@
   .clock-box{flex-shrink:0;background:rgba(0,0,0,.55);border:2px solid var(--gold);border-radius:14px;text-align:center;padding:3px 14px}
   #clock{font-size:clamp(20px,3.2vw,32px);font-weight:800;color:var(--gold);line-height:1.15}
   #date{font-size:12px;font-weight:600}
-
   .bar{display:flex;gap:8px;align-items:stretch;flex-shrink:0}
   .status{flex:1;display:flex;min-width:0}
   .status span{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;border-radius:10px;border:2px solid var(--gold);
@@ -40,49 +37,40 @@
   .stat{background:rgba(0,0,0,.45);border:2px solid var(--gold2);border-radius:10px;text-align:center;padding:2px 10px;min-width:78px;display:flex;flex-direction:column;justify-content:center}
   .stat b{font-size:18px;color:var(--gold);line-height:1.1}
   .stat span{font-size:11px;white-space:nowrap}
-  .sound-hint{display:none;text-align:center;background:rgba(255,213,79,.22);border:2px dashed var(--gold);border-radius:10px;padding:5px 10px;color:#ffeb99;font-weight:800;font-size:14px;cursor:pointer;animation:breath 2s ease-in-out infinite;flex-shrink:0}
+  .sound-hint{display:none;text-align:center;background:rgba(255,213,79,.22);border:2px dashed var(--gold);border-radius:10px;padding:5px 10px;color:#ffeb99;font-weight:800;font-size:14px;cursor:pointer;flex-shrink:0}
   .sound-hint.show{display:block}
   .progress{height:6px;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden;display:none;flex-shrink:0}
   .progress div{height:100%;width:0;background:linear-gradient(90deg,#ffd54f,#ffb300);transition:width .3s}
-
   .cam{position:relative;flex:1;min-height:200px;background:#000;border:4px solid var(--gold);border-radius:18px;overflow:hidden}
   .cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
   .guide{position:absolute;left:50%;top:50%;height:72%;aspect-ratio:3/4;transform:translate(-50%,-50%);border:3px dashed rgba(255,213,79,.6);border-radius:50%;pointer-events:none}
   .cam-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#ffeb99;font-size:18px;font-weight:600;text-align:center;padding:20px;background:#000}
   .cam-msg i{font-size:54px;color:var(--gold)}
   .result{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(4,35,8,.92);text-align:center;padding:16px;z-index:5}
-  .result.show{display:flex;animation:pop .25s ease-out}
-  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .result.show{display:flex}
   .r-photo{height:min(170px,26vh);aspect-ratio:5/6;border-radius:16px;border:4px solid var(--gold);overflow:hidden;background:#1b5e20;display:flex;align-items:center;justify-content:center;font-size:56px;color:#a5d6a7;position:relative}
   .r-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .r-title{font-size:clamp(22px,3.6vw,32px);font-weight:800}
-  .result.ok .r-title{color:#69f0ae}.result.late .r-title{color:#ffd54f}.result.already .r-title{color:#81d4fa}.result.error .r-title{color:#ff8a80}
+  .result.ok .r-title{color:#69f0ae}.result.already .r-title{color:#81d4fa}.result.error .r-title{color:#ff8a80}
   .result.error .r-icon{font-size:70px;color:#ff8a80}
   .r-name{font-size:clamp(22px,3.6vw,32px);font-weight:800}
   .r-info{font-size:17px;color:#e8f5e9}
   .standby{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.82);color:#ffeb99;text-align:center;z-index:4;font-size:22px;font-weight:800;padding:20px}
   .standby.show{display:flex}
-  .standby i{font-size:64px;color:var(--gold);animation:breath 3s ease-in-out infinite}
-  .standby small{font-size:16px;font-weight:600;opacity:.85}
-  @keyframes breath{0%,100%{opacity:.35}50%{opacity:1}}
-
+  .standby i{font-size:64px;color:var(--gold)}
   .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;flex-shrink:0}
   .btn{border:none;border-radius:14px;padding:9px 26px;font-size:17px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:10px;
     background:linear-gradient(to bottom,#ffe082,#ffb300);color:#3e2723;box-shadow:0 4px 0 #a66d00,0 6px 14px rgba(0,0,0,.35)}
-  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a66d00}
-  .btn:disabled{opacity:.5;cursor:not-allowed}
-  .btn.stop{background:linear-gradient(to bottom,#ef9a9a,#e53935);color:#fff;box-shadow:0 4px 0 #8e0000,0 6px 14px rgba(0,0,0,.35)}
+  .btn.stop{background:linear-gradient(to bottom,#ef9a9a,#e53935);color:#fff;box-shadow:0 4px 0 #8e0000}
   .btn.ghost{background:rgba(0,0,0,.45);color:#ffeb99;border:2px solid var(--gold2);box-shadow:none;font-size:15px;padding:8px 16px}
-
   .extra{margin-top:14px}
   .panel{background:rgba(0,0,0,.4);border:2px solid var(--gold2);border-radius:16px;padding:14px;margin-bottom:14px}
-  .panel h3,.panel summary{color:var(--gold);font-size:17px;margin-bottom:8px;cursor:pointer}
+  .panel h3{color:var(--gold);font-size:17px;margin-bottom:8px}
   .rec{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px dashed rgba(212,175,55,.35);font-size:15px}
-  .rec:last-child{border-bottom:none}
   .rec .t{color:var(--gold);font-weight:700;min-width:48px}
   .rec .n{flex:1}
   .badge{padding:2px 10px;border-radius:10px;font-size:13px;font-weight:700}
-  .b-มา{background:#2e7d32}.b-สาย{background:#ef6c00}.b-ลา{background:#1565c0}.b-ขาด{background:#c62828}
+  .b-มา{background:#2e7d32}.b-สาย{background:#ef6c00}
   .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px;align-items:center}
   .tools select,.tools button{background:rgba(0,0,0,.5);color:#fff;border:2px solid var(--gold2);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer}
   .foot{text-align:center;font-size:13px;opacity:.85;margin-top:10px}
@@ -91,30 +79,13 @@
   #volLabel{min-width:52px;text-align:center;font-weight:800;color:var(--gold)}
   #voiceInfo{line-height:1.8}
   .snd-ok{color:#69f0ae;font-weight:700}.snd-bad{color:#ff8a80;font-weight:700}.snd-wait{color:#ffeb99}
-
   body.fs{padding:0}
   body.fs .frame{max-width:none;border-radius:0;border-width:0}
   body.fs .stage{height:calc(100vh - 24px);height:calc(100dvh - 24px)}
-
-  @media (max-width:700px){
-    body{padding:6px}
-    .frame{padding:8px 8px 10px;border-width:3px}
-    .stage{height:calc(100dvh - 30px)}
-    .logo{width:44px;height:44px}
-    .top{gap:8px}
-    .clock-box{padding:2px 8px}
-    #date{font-size:10px}
-    .bar{flex-wrap:wrap}
-    .status{flex-basis:100%}
-    .stats{flex:1}.stat{flex:1;min-width:0}
-    .btn{font-size:15px;padding:8px 16px}
-  }
-  @media (max-height:600px){ .r-info{font-size:14px} .actions .btn{padding:6px 18px;font-size:15px} }
 </style>
 </head>
 <body>
 <div class="frame">
-
   <div class="stage">
     <div class="top">
       <div class="logo"><img src="https://lh3.googleusercontent.com/d/1e_tI7iPL1YaLi34aF92vBrenVBOcxwQc" alt="โลโก้"></div>
@@ -156,9 +127,6 @@
 
   <div class="extra" id="extra">
     <div class="panel"><h3><i class="fa-solid fa-clock-rotate-left"></i> เช็คชื่อล่าสุดวันนี้</h3><div id="recent"><div class="muted">ยังไม่มีการเช็คชื่อ</div></div></div>
-
-    <details id="failedBox" class="panel" style="display:none"><summary id="failedTitle"></summary><div id="failedList"></div></details>
-
     <div class="tools">
       <select id="camSelect" onchange="if(state.running) startCamera()"><option value="">กล้องหน้า (ค่าเริ่มต้น)</option></select>
       <button id="btnSound" onclick="toggleSound()"><i class="fa-solid fa-volume-high"></i> เสียง: เปิด</button>
@@ -179,11 +147,9 @@
 
 <script>
 const CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbzOqyaEPbbbXWEBKbtXaEZKWZKQjV_d_StM0VgtjNmj12I6Dmd3sfRyE8WRDw_9TxHwg/exec",
-  KIOSK_KEY: "meesuk2570",
-
-  TEACHER_API_URL: "https://script.google.com/macros/s/AKfycbz6r9sMXrvNDO7MQrTAw79vuVwGdGKy7ZhmH4ry9j6zq5plxpOUsOk_zFeSdNuAHw2lxw/exec",
-  TEACHER_KEY: "msw-kiosk-7Hq2xP9vLm4",
+  // ใส่ Web App URL ของคุณที่นี่
+  API_URL: "https://script.google.com/macros/s/AKfycbz6r9sMXrvNDO7MQrTAw79vuVwGdGKy7ZhmH4ry9j6zq5plxpOUsOk_zFeSdNuAHw2lxw/exec",
+  KIOSK_KEY: "msw-kiosk-7Hq2xP9vLm4",
 
   MATCH_THRESHOLD: 0.5,
   MATCH_MARGIN: 0.04,
@@ -194,34 +160,16 @@ const CONFIG = {
   REPEAT_COOLDOWN_MS: 15000,
   PHOTO_CONCURRENCY: 3,
   MODEL_URL: "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/",
-
   STANDBY_AFTER_MS: 30000,
   STANDBY_INTERVAL_MS: 800,
-
   AUTO_SCHEDULE: true,
   AUTO_START: "06:00",
   AUTO_STOP: "18:00",
-
   TEACHER_GOODBYE_FROM: "15:00",
   UNKNOWN_CONFIRM_FRAMES: 3,
   UNKNOWN_REPEAT_MS: 6000,
-
-  SOUND_FILES: {
-    student:    "sounds/student.mp3",
-    teacher:    "sounds/teacher.mp3",
-    teacherBye: "sounds/teacher-bye.mp3",
-    already:    "sounds/already.mp3",
-    unknown:    "sounds/unknown.mp3"
-  },
-
-  VOICE_TEXT: {
-    student:    "ยินดีต้อนรับค่ะนักเรียน",
-    teacher:    "ยินดีต้อนรับค่ะคุณครู",
-    teacherBye: "ขอให้เดินทางปลอดภัยนะคะคุณครู",
-    already:    "ใบหน้านี้สแกนเรียบร้อยแล้วค่ะ",
-    unknown:    "ไม่พบใบหน้านี้ในระบบค่ะ",
-    error:      "บันทึกไม่สำเร็จ กรุณาลองใหม่ค่ะ"
-  },
+  SOUND_FILES: { student: "sounds/student.mp3", teacher: "sounds/teacher.mp3", teacherBye: "sounds/teacher-bye.mp3", already: "sounds/already.mp3", unknown: "sounds/unknown.mp3" },
+  VOICE_TEXT: { student: "ยินดีต้อนรับค่ะนักเรียน", teacher: "ยินดีต้อนรับค่ะคุณครู", teacherBye: "ขอให้เดินทางปลอดภัยนะคะคุณครู", already: "ใบหน้านี้สแกนเรียบร้อยแล้วค่ะ", unknown: "ไม่พบใบหน้านี้ในระบบค่ะ", error: "บันทึกไม่สำเร็จ กรุณาลองใหม่ค่ะ" },
   ONLINE_TTS_FALLBACK: true
 };
 
@@ -230,27 +178,16 @@ function savePref(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
 function initialVolume(){ const v=parseFloat(loadPref('kioskVolume','1')); return isNaN(v)?1:Math.min(1,Math.max(0,v)); }
 
 const $ = id => document.getElementById(id);
-const state = { students:{}, faces:[], todayMap:{}, today:"", running:false, busy:false,
-  candidate:null, candidateCount:0, lastHandled:{}, sound:loadPref('kioskSound','1')!=='0', stream:null, wakeLock:null, failed:[], resultTimer:null,
-  volume:initialVolume(), standby:false, lastFaceAt:0, loopGen:0, ready:false, starting:false,
-  lastInWindow:null, autoWant:false, nextAutoTry:0,
-  unknownCount:0, lastUnknownAt:0 };
+const state = { students:{}, faces:[], todayMap:{}, today:"", running:false, busy:false, candidate:null, candidateCount:0, lastHandled:{}, sound:loadPref('kioskSound','1')!=='0', stream:null, wakeLock:null, failed:[], resultTimer:null, volume:initialVolume(), standby:false, lastFaceAt:0, loopGen:0, ready:false, starting:false, lastInWindow:null, autoWant:false, nextAutoTry:0, unknownCount:0, lastUnknownAt:0 };
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function normId(v){ return String(v||'').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\s+/g,'').toUpperCase(); }
 function setStatus(text,type='info',icon='fa-circle-info'){ const el=$('status'); el.className='status '+type; el.innerHTML=`<span><i class="fa-solid ${icon}"></i> ${esc(text)}</span>`; }
 function setProgress(p){ const w=$('progress'); if(p==null){ w.style.display='none'; return; } w.style.display='block'; w.firstElementChild.style.width=Math.round(p*100)+'%'; }
 function bangkokDate(){ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}); }
-
 function hmToMin(s){ const p=String(s).split(':').map(Number); return (p[0]||0)*60+(p[1]||0); }
-function bangkokMinutes(){
-  const t=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-  return hmToMin(t);
-}
-function inWorkWindow(){
-  const n=bangkokMinutes(), a=hmToMin(CONFIG.AUTO_START), b=hmToMin(CONFIG.AUTO_STOP);
-  return a<=b ? (n>=a && n<b) : (n>=a || n<b);
-}
+function bangkokMinutes(){ return hmToMin(new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})); }
+function inWorkWindow(){ const n=bangkokMinutes(), a=hmToMin(CONFIG.AUTO_START), b=hmToMin(CONFIG.AUTO_STOP); return a<=b ? (n>=a && n<b) : (n>=a || n<b); }
 
 function tickClock(){
   const now=new Date();
@@ -258,40 +195,34 @@ function tickClock(){
   $('date').textContent=now.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Bangkok'});
   if(state.today && bangkokDate()!==state.today){ state.today=bangkokDate(); state.lastHandled={}; loadToday(); }
   checkSchedule();
-  updateSoundHint();
 }
 
-async function apiGet(params){
-  const qs=new URLSearchParams(Object.assign({},params,{key:CONFIG.KIOSK_KEY}));
-  const res=await fetch(CONFIG.API_URL+'?'+qs.toString(),{redirect:'follow'});
-  if(!res.ok) throw new Error('HTTP '+res.status);
-  return res.json();
-}
-async function apiPost(body){
-  const res=await fetch(CONFIG.API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify(Object.assign({},body,{key:CONFIG.KIOSK_KEY}))});
-  if(!res.ok) throw new Error('HTTP '+res.status);
-  return res.json();
-}
-
-async function tGet(params){
-  const qs=new URLSearchParams(Object.assign({},params,{key:CONFIG.TEACHER_KEY}));
-  const res=await fetch(CONFIG.TEACHER_API_URL+'?'+qs.toString(),{redirect:'follow'});
-  if(!res.ok) throw new Error('HTTP '+res.status);
-  return res.json();
-}
-async function tPost(body){
-  const res=await fetch(CONFIG.TEACHER_API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify(Object.assign({},body,{key:CONFIG.TEACHER_KEY}))});
-  if(!res.ok) throw new Error('HTTP '+res.status);
-  return res.json();
+// ใช้ JSONP ผ่าน Google Apps Script เพื่อหลีกเลี่ยงปัญหา CORS บน GitHub Pages
+function apiCall(params){
+  return new Promise((resolve, reject) => {
+    const cbName = 'jsonp_cb_' + Math.round(Math.random() * 1000000);
+    const qs = new URLSearchParams(Object.assign({}, params, { key: CONFIG.KIOSK_KEY, callback: cbName }));
+    const script = document.createElement('script');
+    
+    window[cbName] = function(data){
+      delete window[cbName];
+      document.body.removeChild(script);
+      resolve(data);
+    };
+    
+    script.onerror = function(){
+      delete window[cbName];
+      if(script.parentNode) document.body.removeChild(script);
+      reject(new Error('Failed to fetch'));
+    };
+    
+    script.src = CONFIG.API_URL + '?' + qs.toString();
+    document.body.appendChild(script);
+  });
 }
 
 function connectErrorText(e){
-  const m=String((e&&e.message)||e);
-  if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'เชื่อมต่อ Google Sheet ไม่สำเร็จ: ตรวจ API_URL และอินเทอร์เน็ต';
-  if(/JSON|Unexpected token/i.test(m)) return 'เชื่อมต่อ Google Sheet ไม่สำเร็จ: ตั้งสิทธิ์ Deploy เป็น "ทุกคน" และ Deploy เวอร์ชันใหม่';
-  return m;
+  return 'เชื่อมต่อ Google Sheet ไม่สำเร็จ: ตรวจ API_URL และอินเทอร์เน็ต';
 }
 
 async function loadModels(){
@@ -306,9 +237,7 @@ async function loadModels(){
   ]);
 }
 
-function loadImage(src){
-  return new Promise((ok,fail)=>{ const img=new Image(); img.onload=()=>ok(img); img.onerror=()=>fail(new Error('เปิดไฟล์รูปไม่ได้')); img.src=src; });
-}
+function loadImage(src){ return new Promise((ok,fail)=>{ const img=new Image(); img.onload=()=>ok(img); img.onerror=()=>fail(new Error('เปิดไฟล์รูปไม่ได้')); img.src=src; }); }
 function toCanvas(img,max=800){
   const s=Math.min(1,max/Math.max(img.width,img.height));
   const c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
@@ -321,20 +250,20 @@ async function descriptorFromDataUrl(dataUrl){
   return Array.from(det.descriptor);
 }
 async function descriptorFromPhoto(s){
-  const r=await apiGet({api:'photo',id:s.id});
+  const r=await apiCall({api:'photo',id:s.id});
   if(!r.success) throw new Error(r.message);
   return descriptorFromDataUrl(r.dataUrl);
 }
 
 async function loadFaces(){
-  setStatus('กำลังโหลดรายชื่อนักเรียน...','info','fa-spinner fa-spin');
-  const [st,ds]=await Promise.all([apiGet({api:'students'}),apiGet({api:'descriptors'})]);
+  setStatus('กำลังโหลดรายชื่อบุคลากร...','info','fa-spinner fa-spin');
+  const [st,ds]=await Promise.all([apiCall({api:'teachers'}),apiCall({api:'descriptors'})]);
   if(!st.success) throw new Error(st.message);
   const saved=(ds&&ds.descriptors)||{};
   state.students={}; state.faces=[]; state.failed=[];
   const todo=[];
-  (st.students||[]).forEach(s=>{
-    s.id=normId(s.studentId); state.students[s.id]=s;
+  (st.teachers||[]).forEach(s=>{
+    s.id=normId(s.teacherId); state.students[s.id]={studentId:s.id,studentName:s.name,room:s.position||'ครู',role:'teacher',photoUrl:s.photoUrl};
     if(!s.photoUrl){ state.failed.push({s,reason:'ไม่มีรูปในระบบ'}); return; }
     const sv=saved[s.id];
     if(sv && sv.photoUrl===s.photoUrl && sv.descriptor){
@@ -346,58 +275,24 @@ async function loadFaces(){
   if(todo.length){
     const total=todo.length; let done=0; const pending=[];
     setProgress(0);
-    const worker=async()=>{
-      while(todo.length){
-        const s=todo.shift();
-        try{
-          const d=await descriptorFromPhoto(s);
-          state.faces.push({id:s.id,desc:new Float32Array(d)});
-          pending.push({studentId:s.id,photoUrl:s.photoUrl,descriptor:d});
-        }catch(e){ state.failed.push({s,reason:e.message}); }
-        done++; setProgress(done/total);
-        setStatus(`กำลังวิเคราะห์รูปนักเรียน ${done}/${total} คน`,'info','fa-spinner fa-spin');
-        if(pending.length>=10){ const batch=pending.splice(0); apiPost({api:'saveDescriptors',items:batch}).catch(()=>{}); }
-      }
-    };
-    await Promise.all(Array.from({length:CONFIG.PHOTO_CONCURRENCY},worker));
-    if(pending.length) await apiPost({api:'saveDescriptors',items:pending}).catch(()=>{});
+    for(const s of todo){
+      try{
+        const d=await descriptorFromPhoto(s);
+        state.faces.push({id:s.id,desc:new Float32Array(d)});
+        pending.push({teacherId:s.id,photoUrl:s.photoUrl,descriptor:d});
+      }catch(e){ state.failed.push({s,reason:e.message}); }
+      done++; setProgress(done/total);
+      setStatus(`กำลังวิเคราะห์รูปครู ${done}/${total} คน`,'info','fa-spinner fa-spin');
+    }
+    if(pending.length) await apiCall({api:'saveDescriptors',items:pending}).catch(()=>{});
     setProgress(null);
   }
   renderStats(); renderFailed();
 }
 
-async function loadTeacherFaces(){
-  if(!CONFIG.TEACHER_API_URL) return;
-  setStatus('กำลังโหลดข้อมูลใบหน้าครู...','info','fa-spinner fa-spin');
-  const [tr,ds]=await Promise.all([tGet({api:'teachers'}),tGet({api:'descriptors'})]);
-  if(!tr.success) throw new Error('ระบบครู: '+tr.message);
-  const saved=(ds&&ds.descriptors)||{}, pending=[];
-  const list=tr.teachers||[]; let done=0;
-  for(const t of list){
-    const id='T:'+String(t.teacherId).toUpperCase();
-    state.students[id]={studentId:id,studentName:t.name,room:t.position||'ครู',role:'teacher'};
-    done++;
-    if(!t.photoUrl){ state.failed.push({s:state.students[id],reason:'ครู: ไม่มีรูปในระบบ'}); continue; }
-    const sv=saved[t.teacherId];
-    if(sv&&sv.photoUrl===t.photoUrl&&sv.descriptor){
-      try{ state.faces.push({id,desc:new Float32Array(JSON.parse(sv.descriptor))}); continue; }catch(e){}
-    }
-    try{
-      setStatus(`กำลังวิเคราะห์รูปครู ${done}/${list.length} คน`,'info','fa-spinner fa-spin');
-      const r=await tGet({api:'photo',id:t.teacherId});
-      if(!r.success) throw new Error(r.message);
-      const d=await descriptorFromDataUrl(r.dataUrl);
-      state.faces.push({id,desc:new Float32Array(d)});
-      pending.push({teacherId:t.teacherId,photoUrl:t.photoUrl,descriptor:d});
-    }catch(e){ state.failed.push({s:state.students[id],reason:'ครู: '+e.message}); }
-  }
-  if(pending.length) await tPost({api:'saveDescriptors',items:pending}).catch(()=>{});
-  renderStats(); renderFailed();
-}
-
 async function loadToday(){
   try{
-    const r=await apiGet({api:'today'});
+    const r=await apiCall({api:'today'});
     state.todayMap={};
     (r.records||[]).forEach(x=>{ state.todayMap[normId(x.studentId)]=x; });
     state.today=r.date||bangkokDate();
@@ -408,31 +303,26 @@ async function loadToday(){
 function renderStats(){
   const recs=Object.values(state.todayMap);
   $('stFaces').textContent=state.faces.length+'/'+Object.keys(state.students).length;
-  $('stToday').textContent=recs.filter(r=>r.status==='มา'||r.status==='สาย').length;
+  $('stToday').textContent=recs.filter(r=>r.status==='มา'||r.status==='สาย'||r.status==='ออกงาน').length;
   $('stLate').textContent=recs.filter(r=>r.status==='สาย').length;
 }
 function renderRecent(){
   const recs=Object.values(state.todayMap).filter(r=>r.time).sort((a,b)=>b.time.localeCompare(a.time)).slice(0,12);
   $('recent').innerHTML=recs.length?recs.map(r=>`<div class="rec"><span class="t">${esc(r.time)}</span><span class="n">${esc(r.studentName)} <small>(${esc(r.room)})</small></span><span class="badge b-${esc(r.status)}">${esc(r.status)}</span></div>`).join('')
-    :'<div class="muted">ยังไม่มีการเช็คชื่อ</div>';
+    :'<div class="muted">ยังไม่มีการลงเวลา</div>';
 }
 function renderFailed(){
-  if(!state.failed.length){ $('failedBox').style.display='none'; return; }
-  $('failedBox').style.display='block';
-  $('failedTitle').innerHTML=`<i class="fa-solid fa-triangle-exclamation"></i> รายชื่อที่ยังสแกนไม่ได้ ${state.failed.length} คน (กดเพื่อดู)`;
-  $('failedList').innerHTML=state.failed.map(f=>`<div class="rec"><span class="n">${esc(f.s.studentName)} <small>(${esc(f.s.room)})</small></span><small>${esc(f.reason)}</small></div>`).join('');
+  if(!state.failed.length) return;
+  console.warn("สแกนหน้าไม่ได้:", state.failed);
 }
 
 function cameraErrorText(e){
-  if(!window.isSecureContext) return 'ต้องเปิดผ่านลิงก์ https (GitHub Pages)';
+  if(!window.isSecureContext) return 'ต้องเปิดผ่านลิงก์ https';
   if(e.name==='NotAllowedError') return 'ยังไม่ได้อนุญาตให้ใช้กล้อง';
-  if(e.name==='NotFoundError') return 'ไม่พบกล้องในเครื่องนี้';
-  if(e.name==='NotReadableError') return 'กล้องถูกโปรแกรมอื่นใช้อยู่';
   return e.message||e.name;
 }
 function stopCamera(){ if(state.stream){ state.stream.getTracks().forEach(t=>t.stop()); state.stream=null; } }
 async function startCamera(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw new Error('เบราว์เซอร์นี้ไม่รองรับกล้อง');
   stopCamera();
   const devId=$('camSelect').value;
   const video=devId?{deviceId:{exact:devId},width:{ideal:1280},height:{ideal:720}}:{facingMode:'user',width:{ideal:1280},height:{ideal:720}};
@@ -440,15 +330,6 @@ async function startCamera(){
   const v=$('video'); v.srcObject=state.stream; await v.play();
   if(!v.videoWidth) await new Promise(r=>v.onloadedmetadata=r);
   const c=$('overlay'); c.width=v.videoWidth; c.height=v.videoHeight;
-  await listCameras();
-}
-async function listCameras(){
-  try{
-    const sel=$('camSelect'), cur=sel.value;
-    const cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
-    sel.innerHTML='<option value="">กล้องหน้า (ค่าเริ่มต้น)</option>'+cams.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||('กล้อง '+(i+1)))}</option>`).join('');
-    sel.value=cur;
-  }catch(e){}
 }
 
 function findBest(desc){
@@ -462,25 +343,12 @@ function findBest(desc){
 }
 function drawBox(ctx,b,color){ ctx.lineWidth=5; ctx.strokeStyle=color; ctx.strokeRect(b.x,b.y,b.width,b.height); }
 function resetCandidate(){ state.candidate=null; state.candidateCount=0; }
-
 function enterStandby(){ state.standby=true; $('standby').classList.add('show'); }
 function exitStandby(){ state.standby=false; $('standby').classList.remove('show'); }
 function updateIdle(hasFace){
   const now=Date.now();
   if(hasFace){ state.lastFaceAt=now; if(state.standby) exitStandby(); return; }
   if(!state.standby && now-state.lastFaceAt>=CONFIG.STANDBY_AFTER_MS) enterStandby();
-  if(state.standby) setStatus('โหมดสแตนบาย: รอคนมาสแกน','info','fa-moon');
-}
-
-function trackUnknown(isUnknown){
-  if(!isUnknown){ state.unknownCount=0; return; }
-  state.unknownCount++;
-  const now=Date.now();
-  if(state.unknownCount>=CONFIG.UNKNOWN_CONFIRM_FRAMES && now-state.lastUnknownAt>=CONFIG.UNKNOWN_REPEAT_MS){
-    state.lastUnknownAt=now; state.unknownCount=0;
-    beep('error');
-    playSound('unknown',CONFIG.VOICE_TEXT.unknown);
-  }
 }
 
 async function scanLoop(gen){
@@ -488,7 +356,6 @@ async function scanLoop(gen){
   const v=$('video'), c=$('overlay'), ctx=c.getContext('2d');
   try{
     if(!state.busy && v.readyState>=2){
-      let unknownFace=false;
       const det=await faceapi.detectSingleFace(v,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.5})).withFaceLandmarks().withFaceDescriptor();
       ctx.clearRect(0,0,c.width,c.height);
       if(!det){ resetCandidate(); setStatus('พร้อมสแกน กรุณามองกล้องทีละคน','ok','fa-face-smile'); }
@@ -498,56 +365,35 @@ async function scanLoop(gen){
         else{
           const {best,second}=findBest(det.descriptor);
           const ok=best && best.d<CONFIG.MATCH_THRESHOLD && (!second || (second.d-best.d)>=CONFIG.MATCH_MARGIN);
-          if(!ok){ drawBox(ctx,b,'#ff5252'); resetCandidate(); setStatus('ไม่รู้จักใบหน้านี้ กรุณามองกล้องตรง ๆ หรือแจ้งครู','error','fa-user-xmark'); unknownFace=true; }
+          if(!ok){ drawBox(ctx,b,'#ff5252'); resetCandidate(); setStatus('ไม่รู้จักใบหน้านี้ กรุณามองกล้องตรง ๆ','error','fa-user-xmark'); }
           else{
             drawBox(ctx,b,'#69f0ae');
             if(state.candidate===best.id) state.candidateCount++; else { state.candidate=best.id; state.candidateCount=1; }
             const s=state.students[best.id];
-            setStatus('กำลังยืนยันตัวตน... '+(s?s.studentName:''),'info','fa-spinner fa-spin');
+            setStatus('กำลังยืนยันตัวตน... '+(s?s.name:''),'info','fa-spinner fa-spin');
             if(state.candidateCount>=CONFIG.CONFIRM_FRAMES){ const id=best.id; resetCandidate(); ctx.clearRect(0,0,c.width,c.height); await handleMatch(id); }
           }
         }
       }
       updateIdle(!!det);
-      trackUnknown(unknownFace);
     }
   }catch(e){ console.error(e); }
   setTimeout(()=>scanLoop(gen), state.standby?CONFIG.STANDBY_INTERVAL_MS:CONFIG.SCAN_INTERVAL_MS);
 }
 
 async function handleMatch(id){
-  if(String(id).indexOf('T:')===0) return handleTeacher(id);
   const now=Date.now();
   if(state.lastHandled[id] && now-state.lastHandled[id]<CONFIG.REPEAT_COOLDOWN_MS) return;
   state.lastHandled[id]=now;
   const s=state.students[id]||{studentId:id,studentName:id,room:''};
-  const done=state.todayMap[id];
-  if(done && done.status!=='ขาด'){
-    showResult({already:true,student:Object.assign({},s,{status:done.status,time:done.time})});
-    return;
-  }
   state.busy=true;
-  setStatus('กำลังบันทึกเวลาเรียน: '+s.studentName,'info','fa-cloud-arrow-up');
+  setStatus('กำลังบันทึกเวลา: '+s.studentName,'info','fa-cloud-arrow-up');
   try{
-    const r=await apiPost({api:'checkin',studentId:id});
+    const r=await apiCall({api:'checkin',teacherId:id});
     if(!r.success){ showError(r.message); return; }
     const st=r.student;
     state.todayMap[id]={studentId:id,studentName:st.studentName,room:st.room,status:st.status,time:st.time};
     renderStats(); renderRecent(); showResult(r);
-  }catch(e){ state.lastHandled[id]=0; showError('บันทึกไม่สำเร็จ: '+connectErrorText(e)); }
-}
-
-async function handleTeacher(id){
-  const now=Date.now();
-  if(state.lastHandled[id] && now-state.lastHandled[id]<CONFIG.REPEAT_COOLDOWN_MS) return;
-  state.lastHandled[id]=now;
-  const t=state.students[id]||{studentName:id};
-  state.busy=true;
-  setStatus('กำลังบันทึกเวลาครู: '+t.studentName,'info','fa-cloud-arrow-up');
-  try{
-    const r=await tPost({api:'checkin',teacherId:id.slice(2)});
-    if(!r.success){ showError(r.message); return; }
-    showResult(r);
   }catch(e){ state.lastHandled[id]=0; showError('บันทึกไม่สำเร็จ: '+connectErrorText(e)); }
 }
 
@@ -556,22 +402,17 @@ function holdResult(){
   state.resultTimer=setTimeout(()=>{ $('result').className='result'; state.busy=false; state.lastFaceAt=Date.now(); },CONFIG.RESULT_SHOW_MS);
 }
 function showResult(r){
-  const st=r.student, already=!!r.already, isT=st.role==='teacher';
+  const st=r.student, already=!!r.already;
   const cls=already?'already':(st.status==='สาย'?'late':'ok');
-  const title=isT
-    ? (r.action==='out'?'บันทึกเวลาออกงานแล้ว':(already?'ลงเวลาเข้างานไปแล้ววันนี้':(st.status==='สาย'?'ลงเวลาเข้างาน (สาย)':'ลงเวลาเข้างานสำเร็จ')))
-    : (already?'เช็คชื่อไปแล้ววันนี้':(st.status==='สาย'?'บันทึกแล้ว (มาสาย)':'เช็คชื่อสำเร็จ'));
+  const title=r.action==='out'?'บันทึกเวลาออกงานแล้ว':(already?'ลงเวลาไปแล้ววันนี้':(st.status==='สาย'?'ลงเวลาเข้า (สาย)':'ลงเวลาเข้าสำเร็จ'));
   $('result').className='result show '+cls;
   $('result').innerHTML=`
     <div class="r-photo"><i class="fa-solid fa-user"></i>${st.photoUrl?`<img src="${esc(st.photoUrl)}" onerror="this.remove()">`:''}</div>
     <div class="r-title"><i class="fa-solid ${already?'fa-circle-info':'fa-circle-check'}"></i> ${esc(title)}</div>
     <div class="r-name">${esc(st.studentName)}</div>
-    <div class="r-info">${isT?'ตำแหน่ง '+esc(st.room):'ห้อง '+esc(st.room)+(st.studentNumber?' • เลขที่ '+esc(st.studentNumber):'')+' • รหัส '+esc(st.studentId||'')}</div>
+    <div class="r-info">ตำแหน่ง ${esc(st.room)} • รหัส ${esc(st.studentId||'')}</div>
     <div class="r-info">สถานะ: <b>${esc(st.status)}</b> • เวลา ${esc(st.time||'')} น.</div>`;
   beep(cls);
-  const person=Object.assign({},state.students[normId(st.studentId)]||{},st);
-  const key=isT?(r.action==='out'?'teacherBye':(already?'already':'teacher')):voiceKeyFor(person,already);
-  playSound(key,CONFIG.VOICE_TEXT[key]);
   setStatus(title+': '+st.studentName,'ok','fa-circle-check');
   holdResult();
 }
@@ -579,13 +420,10 @@ function showError(msg){
   $('result').className='result show error';
   $('result').innerHTML=`<i class="fa-solid fa-triangle-exclamation r-icon"></i><div class="r-title">บันทึกไม่สำเร็จ</div><div class="r-info">${esc(msg)}</div>`;
   beep('error');
-  playSound(null,CONFIG.VOICE_TEXT.error);
   setStatus(msg,'error','fa-triangle-exclamation'); holdResult();
 }
 
-const SOUND_LABELS={ student:'นักเรียน', teacher:'ครู (เช้า)', teacherBye:'ครู (เลิกงาน)', already:'สแกนซ้ำ', unknown:'ไม่รู้จักใบหน้า' };
-const snd={ ctx:null, master:null, buffers:{}, status:{}, current:null, htmlAudio:null, testIdx:0, primed:false };
-
+const snd={ ctx:null, master:null };
 function getCtx(){
   if(!snd.ctx){
     const AC=window.AudioContext||window.webkitAudioContext;
@@ -599,67 +437,19 @@ function getCtx(){
 }
 function audioReady(){ return !!(snd.ctx && snd.ctx.state==='running'); }
 function updateSoundHint(){ $('soundHint').classList.toggle('show', state.sound && !audioReady()); }
-
-function decodeAudio(ctx,buf){
-  return new Promise((ok,fail)=>{
-    try{ const p=ctx.decodeAudioData(buf,ok,fail); if(p&&p.then) p.then(ok,fail); }catch(e){ fail(e); }
-  });
-}
-async function preloadSounds(){
-  const ctx=getCtx();
-  const files=CONFIG.SOUND_FILES||{};
-  await Promise.all(Object.keys(SOUND_LABELS).map(async k=>{
-    const url=files[k];
-    if(!url){ snd.status[k]='ไม่ได้ตั้งค่า'; renderSoundInfo(); return; }
-    snd.status[k]='loading'; renderSoundInfo();
-    try{
-      if(!ctx) throw new Error('เบราว์เซอร์ไม่รองรับ');
-      const res=await fetch(encodeURI(url),{cache:'no-cache'});
-      if(!res.ok) throw new Error(res.status===404?'ไม่พบไฟล์':'HTTP '+res.status);
-      snd.buffers[k]=await decodeAudio(ctx,await res.arrayBuffer());
-      snd.status[k]='ok';
-    }catch(e){
-      delete snd.buffers[k];
-      snd.status[k]=(e&&e.message)||'โหลดไม่ได้';
-    }
-    renderSoundInfo();
-  }));
-}
-function renderSoundInfo(){
-  const parts=Object.keys(SOUND_LABELS).map(k=>{
-    const s=snd.status[k];
-    if(s==='ok') return `<span class="snd-ok">✓ ${SOUND_LABELS[k]}</span>`;
-    if(s==='loading'||!s) return `<span class="snd-wait">… ${SOUND_LABELS[k]}</span>`;
-    return `<span class="snd-bad">✗ ${SOUND_LABELS[k]}</span>`;
-  });
-  $('voiceInfo').innerHTML='ไฟล์เสียง: '+parts.join(' • ');
-}
-
 function unlockAudio(){
   const ctx=getCtx();
   if(ctx && ctx.state!=='running') ctx.resume().then(updateSoundHint).catch(()=>{});
-  if(!snd.primed && 'speechSynthesis' in window){
-    snd.primed=true;
-    try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){}
-  }
   updateSoundHint();
 }
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
-
-function stopVoice(){
-  try{ if(snd.current) snd.current.stop(); }catch(e){}
-  snd.current=null;
-  try{ if(snd.htmlAudio){ snd.htmlAudio.pause(); snd.htmlAudio=null; } }catch(e){}
-  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
-}
 
 function beep(type){
   if(!state.sound || state.volume<=0) return;
   const ctx=getCtx();
   if(!ctx) return;
-  if(ctx.state!=='running'){ ctx.resume().catch(()=>{}); updateSoundHint(); return; }
   try{
-    const notes=type==='ok'?[880,1320]:type==='late'?[660,880]:type==='already'?[700]:[300,200];
+    const notes=type==='ok'?[880,1320]:type==='late'?[660,880]:[300,200];
     notes.forEach((f,i)=>{
       const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+i*0.16;
       o.type='sine'; o.frequency.value=f;
@@ -669,108 +459,30 @@ function beep(type){
   }catch(e){}
 }
 
-function playSound(key,fallbackText,delay=0.35){
-  if(!state.sound || state.volume<=0) return;
-  const ctx=getCtx();
-  if(ctx && ctx.state!=='running'){ ctx.resume().catch(()=>{}); updateSoundHint(); return; }
-  stopVoice();
-  const buf=key && snd.buffers[key];
-  if(ctx && buf){
-    try{
-      const src=ctx.createBufferSource();
-      src.buffer=buf; src.connect(snd.master);
-      src.onended=()=>{ if(snd.current===src) snd.current=null; };
-      src.start(ctx.currentTime+delay);
-      snd.current=src;
-      return;
-    }catch(e){}
-  }
-  if(fallbackText) setTimeout(()=>speakFallback(fallbackText),delay*1000);
+function toggleSound(){ state.sound=!state.sound; savePref('kioskSound',state.sound?'1':'0'); renderSound(); }
+function changeVolume(d){
+  state.volume=Math.round(Math.min(1,Math.max(0,state.volume+d))*10)/10;
+  savePref('kioskVolume',state.volume);
+  if(snd.master) snd.master.gain.value=state.volume;
+  renderSound();
 }
-function pickThaiVoice(){
-  if(!('speechSynthesis' in window)) return null;
-  const vs=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)||/thai|ไทย/i.test(v.name));
-  const score=v=>(/premwadee/i.test(v.name)?50:0)+(/natural|online|neural/i.test(v.name)?20:0);
-  return vs.sort((a,b)=>score(b)-score(a))[0]||null;
-}
-function speakFallback(text){
-  const v=pickThaiVoice();
-  if(v){
-    try{
-      const u=new SpeechSynthesisUtterance(text);
-      u.voice=v; u.lang=v.lang||'th-TH'; u.volume=state.volume;
-      speechSynthesis.resume(); speechSynthesis.speak(u);
-      return;
-    }catch(e){}
-  }
-  if(CONFIG.ONLINE_TTS_FALLBACK){
-    try{
-      const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q='+encodeURIComponent(text));
-      a.volume=state.volume; snd.htmlAudio=a; a.play().catch(()=>{});
-    }catch(e){}
-  }
-}
-
-function isTeacher(p){
-  if(!p) return false;
-  const r=String(p.role||p.type||p.personType||p.position||'').trim().toLowerCase();
-  return r==='teacher'||r==='staff'||/ครู|อาจารย์|บุคลากร/.test(r);
-}
-function voiceKeyFor(person,already){
-  if(isTeacher(person)){
-    if(bangkokMinutes()>=hmToMin(CONFIG.TEACHER_GOODBYE_FROM)) return 'teacherBye';
-    if(already) return 'already';
-    return 'teacher';
-  }
-  if(already) return 'already';
-  return 'student';
-}
-
 function renderSound(){
   $('btnSound').innerHTML=state.sound?'<i class="fa-solid fa-volume-high"></i> เสียง: เปิด':'<i class="fa-solid fa-volume-xmark"></i> เสียง: ปิด';
   $('volLabel').textContent=Math.round(state.volume*100)+'%';
   updateSoundHint();
 }
-function toggleSound(){
-  state.sound=!state.sound; savePref('kioskSound',state.sound?'1':'0');
-  if(!state.sound) stopVoice();
-  renderSound();
-}
-function changeVolume(d){
-  state.volume=Math.round(Math.min(1,Math.max(0,state.volume+d))*10)/10;
-  savePref('kioskVolume',state.volume);
-  if(snd.master) snd.master.gain.value=state.volume;
-  if(snd.htmlAudio) snd.htmlAudio.volume=state.volume;
-  renderSound();
-  if(state.sound && state.volume>0) beep('already');
-}
-async function testVoice(){
-  const ctx=getCtx();
-  try{ if(ctx && ctx.state!=='running') await ctx.resume(); }catch(e){}
-  updateSoundHint();
-  if(!state.sound){ state.sound=true; savePref('kioskSound','1'); renderSound(); }
-  const keys=Object.keys(SOUND_LABELS);
-  const k=keys[snd.testIdx++ % keys.length];
-  setStatus('ทดสอบเสียง: '+SOUND_LABELS[k],'info','fa-volume-high');
-  playSound(k,CONFIG.VOICE_TEXT[k],0.05);
-}
+function testVoice(){ beep('ok'); }
 
 function toggleFull(){
   if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
   else document.exitFullscreen();
 }
-document.addEventListener('fullscreenchange',()=>{
-  document.body.classList.toggle('fs',!!document.fullscreenElement);
-  window.scrollTo(0,0);
-});
-async function requestWakeLock(){ try{ if('wakeLock' in navigator) state.wakeLock=await navigator.wakeLock.request('screen'); }catch(e){} }
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&state.running) requestWakeLock(); });
+document.addEventListener('fullscreenchange',()=>{ document.body.classList.toggle('fs',!!document.fullscreenElement); });
 
 async function reloadFaces(){
   state.busy=true;
   try{
     await loadFaces();
-    try{ await loadTeacherFaces(); }catch(e){ console.warn(e); }
     await loadToday();
     setStatus(`โหลดข้อมูลใหม่แล้ว: พร้อมสแกน ${state.faces.length} คน`,'ok','fa-circle-check');
   }catch(e){ setStatus(connectErrorText(e),'error','fa-triangle-exclamation'); }
@@ -782,14 +494,13 @@ async function startScanning(auto){
   state.starting=true;
   $('btnStart').disabled=true;
   try{
-    setStatus(auto?'ถึงเวลาเปิดระบบอัตโนมัติ กำลังเปิดกล้อง...':'กำลังเปิดกล้อง...','info','fa-spinner fa-spin');
+    setStatus('กำลังเปิดกล้อง...','info','fa-spinner fa-spin');
     await startCamera();
     $('camMsg').style.display='none';
     $('btnStart').style.display='none';
     $('btnStop').style.display='inline-flex';
-    exitStandby(); state.lastFaceAt=Date.now(); state.unknownCount=0;
-    state.running=true; requestWakeLock(); beep('already');
-    window.scrollTo({top:0,behavior:'smooth'});
+    exitStandby(); state.lastFaceAt=Date.now();
+    state.running=true; beep('ok');
     state.loopGen++; scanLoop(state.loopGen);
   }catch(e){
     $('btnStart').disabled=false;
@@ -799,21 +510,16 @@ async function startScanning(auto){
 }
 
 function stopScanning(auto){
-  if(!auto) state.autoWant=false;
   if(!state.running) return;
   state.running=false; state.loopGen++;
   stopCamera(); $('video').srcObject=null;
   const c=$('overlay'); c.getContext('2d').clearRect(0,0,c.width,c.height);
-  exitStandby(); resetCandidate(); state.unknownCount=0;
-  clearTimeout(state.resultTimer); $('result').className='result'; state.busy=false;
-  if(state.wakeLock){ state.wakeLock.release().catch(()=>{}); state.wakeLock=null; }
+  exitStandby(); resetCandidate();
   $('camMsg').style.display='flex';
-  $('camMsg').querySelector('p').textContent=auto
-    ?`ปิดระบบอัตโนมัติแล้ว (${CONFIG.AUTO_STOP} น.) ระบบจะเปิดกล้องเองเวลา ${CONFIG.AUTO_START} น.`
-    :'หยุดสแกนแล้ว กดปุ่ม "เริ่มสแกนใบหน้า" เพื่อเริ่มใหม่';
+  $('camMsg').querySelector('p').textContent='หยุดสแกนแล้ว กดปุ่ม "เริ่มสแกนใบหน้า" เพื่อเริ่มใหม่';
   $('btnStop').style.display='none';
   $('btnStart').style.display='inline-flex'; $('btnStart').disabled=false;
-  setStatus(auto?'ปิดการสแกนอัตโนมัติแล้ว':'หยุดการสแกนแล้ว','info','fa-power-off');
+  setStatus('หยุดการสแกนแล้ว','info','fa-power-off');
 }
 
 function checkSchedule(){
@@ -821,11 +527,9 @@ function checkSchedule(){
   const inWin=inWorkWindow();
   if(state.lastInWindow===null){
     state.lastInWindow=inWin; state.autoWant=inWin;
-    if(!inWin && !state.running) $('camMsg').querySelector('p').textContent=`ระบบจะเปิดกล้องเองเวลา ${CONFIG.AUTO_START} น. หรือกดปุ่ม "เริ่มสแกนใบหน้า" ได้ทันที`;
   }else if(inWin!==state.lastInWindow){
     state.lastInWindow=inWin;
-    if(inWin){ state.autoWant=true; state.nextAutoTry=0; }
-    else { state.autoWant=false; stopScanning(true); }
+    if(inWin){ state.autoWant=true; } else { state.autoWant=false; stopScanning(true); }
   }
   if(inWin && state.autoWant && !state.running && !state.starting && Date.now()>=state.nextAutoTry){
     state.nextAutoTry=Date.now()+60000;
@@ -834,24 +538,17 @@ function checkSchedule(){
 }
 
 async function init(){
-  getCtx();
-  renderSound();
-  preloadSounds();
-  if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{}; }
-  if(CONFIG.AUTO_SCHEDULE) $('scheduleNote').textContent=`เปิดกล้องอัตโนมัติ ${CONFIG.AUTO_START} น. • ปิดอัตโนมัติ ${CONFIG.AUTO_STOP} น. • ไม่พบคน ${Math.round(CONFIG.STANDBY_AFTER_MS/1000)} วินาที = สแตนบาย`;
-  tickClock(); setInterval(tickClock,1000);
-  if(CONFIG.API_URL.indexOf('/exec')<0){ setStatus('ยังไม่ได้ใส่ API_URL ในส่วน CONFIG','error','fa-triangle-exclamation'); return; }
+  getCtx(); renderSound();
+  setInterval(tickClock,1000); tickClock();
   try{
     await loadModels();
     setStatus('กำลังเชื่อมต่อ Google Sheet...','info','fa-spinner fa-spin');
-    const ping=await apiGet({api:'ping'});
+    const ping=await apiCall({api:'ping'});
     if(!ping.success) throw new Error(ping.message);
-    if(ping.lateTime) $('footNote').textContent=`สแกนถึง ${ping.lateTime} น. = มา • หลังจากนั้น = สาย`+(CONFIG.TEACHER_API_URL?` • ครูสแกนหลัง ${CONFIG.TEACHER_GOODBYE_FROM} น. = ลงเวลาออก`:'');
     await loadFaces();
-    try{ await loadTeacherFaces(); }catch(e){ console.warn(e); }
     await loadToday();
     if(!state.faces.length) throw new Error('ยังไม่มีรูปที่ใช้สแกนได้');
-    setStatus(`พร้อมใช้งาน: ข้อมูลใบหน้า ${state.faces.length} คน กดปุ่มเริ่มสแกน`,'ok','fa-circle-check');
+    setStatus(`พร้อมใช้งาน: พร้อมสแกน ${state.faces.length} คน กดปุ่มเริ่มสแกน`,'ok','fa-circle-check');
     $('camMsg').querySelector('p').textContent='กดปุ่ม "เริ่มสแกนใบหน้า" เพื่อเปิดกล้อง';
     $('btnStart').disabled=false;
     state.ready=true; checkSchedule();
