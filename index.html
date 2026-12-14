@@ -18,10 +18,8 @@
   .frame{width:100%;max-width:1280px;border:4px solid var(--gold);border-radius:22px;padding:10px 14px 14px;
     background:rgba(6,40,10,.55);box-shadow:0 15px 40px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.25)}
 
-  /* ===== ส่วนหลัก: พอดี 1 หน้าจอ ===== */
   .stage{display:flex;flex-direction:column;gap:8px;height:calc(100vh - 42px);height:calc(100dvh - 42px);min-height:420px}
 
-  /* ===== ส่วนหัว (โลโก้ + ชื่อ + นาฬิกา) ===== */
   .top{display:flex;align-items:center;gap:12px;padding-bottom:8px;border-bottom:5px double var(--gold2);flex-shrink:0}
   .logo{width:56px;height:56px;flex-shrink:0;border-radius:50%;border:3px solid var(--gold);background:#fff;overflow:hidden;box-shadow:0 0 14px rgba(255,213,79,.45)}
   .logo img{width:100%;height:100%;object-fit:cover}
@@ -32,7 +30,6 @@
   #clock{font-size:clamp(20px,3.2vw,32px);font-weight:800;color:var(--gold);line-height:1.15}
   #date{font-size:12px;font-weight:600}
 
-  /* ===== แถวสถานะ + สถิติ ===== */
   .bar{display:flex;gap:8px;align-items:stretch;flex-shrink:0}
   .status{flex:1;display:flex;min-width:0}
   .status span{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;border-radius:10px;border:2px solid var(--gold);
@@ -48,7 +45,6 @@
   .progress{height:6px;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden;display:none;flex-shrink:0}
   .progress div{height:100%;width:0;background:linear-gradient(90deg,#ffd54f,#ffb300);transition:width .3s}
 
-  /* ===== กล้อง: ขยายเต็มพื้นที่ที่เหลือ ===== */
   .cam{position:relative;flex:1;min-height:200px;background:#000;border:4px solid var(--gold);border-radius:18px;overflow:hidden}
   .cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
   .guide{position:absolute;left:50%;top:50%;height:72%;aspect-ratio:3/4;transform:translate(-50%,-50%);border:3px dashed rgba(255,213,79,.6);border-radius:50%;pointer-events:none}
@@ -70,7 +66,6 @@
   .standby small{font-size:16px;font-weight:600;opacity:.85}
   @keyframes breath{0%,100%{opacity:.35}50%{opacity:1}}
 
-  /* ===== ปุ่ม ===== */
   .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;flex-shrink:0}
   .btn{border:none;border-radius:14px;padding:9px 26px;font-size:17px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:10px;
     background:linear-gradient(to bottom,#ffe082,#ffb300);color:#3e2723;box-shadow:0 4px 0 #a66d00,0 6px 14px rgba(0,0,0,.35)}
@@ -79,7 +74,6 @@
   .btn.stop{background:linear-gradient(to bottom,#ef9a9a,#e53935);color:#fff;box-shadow:0 4px 0 #8e0000,0 6px 14px rgba(0,0,0,.35)}
   .btn.ghost{background:rgba(0,0,0,.45);color:#ffeb99;border:2px solid var(--gold2);box-shadow:none;font-size:15px;padding:8px 16px}
 
-  /* ===== ส่วนเสริม (เลื่อนลงดู) ===== */
   .extra{margin-top:14px}
   .panel{background:rgba(0,0,0,.4);border:2px solid var(--gold2);border-radius:16px;padding:14px;margin-bottom:14px}
   .panel h3,.panel summary{color:var(--gold);font-size:17px;margin-bottom:8px;cursor:pointer}
@@ -98,12 +92,10 @@
   #voiceInfo{line-height:1.8}
   .snd-ok{color:#69f0ae;font-weight:700}.snd-bad{color:#ff8a80;font-weight:700}.snd-wait{color:#ffeb99}
 
-  /* ===== เต็มจอ: ไม่มีขอบ ===== */
   body.fs{padding:0}
   body.fs .frame{max-width:none;border-radius:0;border-width:0}
   body.fs .stage{height:calc(100vh - 24px);height:calc(100dvh - 24px)}
 
-  /* ===== มือถือ / จอแคบ ===== */
   @media (max-width:700px){
     body{padding:6px}
     .frame{padding:8px 8px 10px;border-width:3px}
@@ -123,7 +115,6 @@
 <body>
 <div class="frame">
 
-  <!-- ===================== ส่วนหลัก (พอดี 1 จอ) ===================== -->
   <div class="stage">
     <div class="top">
       <div class="logo"><img src="https://lh3.googleusercontent.com/d/1e_tI7iPL1YaLi34aF92vBrenVBOcxwQc" alt="โลโก้"></div>
@@ -163,7 +154,6 @@
     </div>
   </div>
 
-  <!-- ===================== ส่วนเสริม (เลื่อนลงดู) ===================== -->
   <div class="extra" id="extra">
     <div class="panel"><h3><i class="fa-solid fa-clock-rotate-left"></i> เช็คชื่อล่าสุดวันนี้</h3><div id="recent"><div class="muted">ยังไม่มีการเช็คชื่อ</div></div></div>
 
@@ -190,10 +180,11 @@
 <script>
 // ======================= ตั้งค่า =======================
 const CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbz_E93PjSq0_Z43ZaTpxlG-W1v5AjL3NzesBafxh5DDN2amAhuk8J2H6ONCuHB3DBCz/exec",
-  KIOSK_KEY: "msw-kiosk-7Hq2xP9vLm4",
+  // ===== 1. ระบบนักเรียน (ใส่ URL Web App /exec ของระบบรับสมัครนักเรียน) =====
+  API_URL: "https://script.google.com/macros/s/AKfycbzOqyaEPbbbXWEBKbtXaEZKWZKQjV_d_StM0VgtjNmj12I6Dmd3sfRyE8WRDw_9TxHwg/exec",
+  KIOSK_KEY: "meesuk2570",
 
-  // ===== ระบบลงเวลาครู (ใส่ URL Web App ระบบครู /exec) ปล่อยว่าง = สแกนเฉพาะนักเรียน =====
+  // ===== 2. ระบบครู (ใส่ URL Web App /exec ของระบบบุคลากรครู) =====
   TEACHER_API_URL: "https://script.google.com/macros/s/AKfycbx1g5miKaEmnLSroEWTYGivADb0ZAU3kHTPFUi_ElYgrTfV_UUW_bujc3Vy_dofrBtvsA/exec",
   TEACHER_KEY: "msw-kiosk-7Hq2xP9vLm4",
 
@@ -250,7 +241,7 @@ const state = { students:{}, faces:[], todayMap:{}, today:"", running:false, bus
   unknownCount:0, lastUnknownAt:0 };
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function normId(v){ return String(v||'').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\s+/g,'').toUpperCase(); }
+function normId(v){ return String(v||'').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\s+/g, '').toUpperCase(); }
 function setStatus(text,type='info',icon='fa-circle-info'){ const el=$('status'); el.className='status '+type; el.innerHTML=`<span><i class="fa-solid ${icon}"></i> ${esc(text)}</span>`; }
 function setProgress(p){ const w=$('progress'); if(p==null){ w.style.display='none'; return; } w.style.display='block'; w.firstElementChild.style.width=Math.round(p*100)+'%'; }
 function bangkokDate(){ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}); }
@@ -274,7 +265,6 @@ function tickClock(){
   updateSoundHint();
 }
 
-// ==================== API นักเรียน ====================
 async function apiGet(params){
   const qs=new URLSearchParams(Object.assign({},params,{key:CONFIG.KIOSK_KEY}));
   const res=await fetch(CONFIG.API_URL+'?'+qs.toString(),{redirect:'follow'});
@@ -288,7 +278,6 @@ async function apiPost(body){
   return res.json();
 }
 
-// ==================== API ครู ====================
 async function tGet(params){
   const qs=new URLSearchParams(Object.assign({},params,{key:CONFIG.TEACHER_KEY}));
   const res=await fetch(CONFIG.TEACHER_API_URL+'?'+qs.toString(),{redirect:'follow'});
@@ -341,7 +330,6 @@ async function descriptorFromPhoto(s){
   return descriptorFromDataUrl(r.dataUrl);
 }
 
-// ==================== โหลดใบหน้านักเรียน ====================
 async function loadFaces(){
   setStatus('กำลังโหลดรายชื่อนักเรียน...','info','fa-spinner fa-spin');
   const [st,ds]=await Promise.all([apiGet({api:'students'}),apiGet({api:'descriptors'})]);
@@ -382,7 +370,6 @@ async function loadFaces(){
   renderStats(); renderFailed();
 }
 
-// ==================== โหลดใบหน้าครู ====================
 async function loadTeacherFaces(){
   if(!CONFIG.TEACHER_API_URL) return;
   setStatus('กำลังโหลดข้อมูลใบหน้าครู...','info','fa-spinner fa-spin');
@@ -440,7 +427,6 @@ function renderFailed(){
   $('failedList').innerHTML=state.failed.map(f=>`<div class="rec"><span class="n">${esc(f.s.studentName)} <small>(${esc(f.s.room)})</small></span><small>${esc(f.reason)}</small></div>`).join('');
 }
 
-// ==================== กล้อง ====================
 function cameraErrorText(e){
   if(!window.isSecureContext) return 'ต้องเปิดผ่านลิงก์ https (GitHub Pages)';
   if(e.name==='NotAllowedError') return 'ยังไม่ได้อนุญาตให้ใช้กล้อง';
@@ -457,7 +443,6 @@ async function startCamera(){
   state.stream=await navigator.mediaDevices.getUserMedia({video,audio:false});
   const v=$('video'); v.srcObject=state.stream; await v.play();
   if(!v.videoWidth) await new Promise(r=>v.onloadedmetadata=r);
-  // canvas ใช้ขนาดเดียวกับวิดีโอ + object-fit:contain เหมือนกัน => กรอบใบหน้าตรงตำแหน่งเสมอ
   const c=$('overlay'); c.width=v.videoWidth; c.height=v.videoHeight;
   await listCameras();
 }
@@ -470,7 +455,6 @@ async function listCameras(){
   }catch(e){}
 }
 
-// ==================== จดจำใบหน้า ====================
 function findBest(desc){
   let best=null, second=null;
   for(const f of state.faces){
@@ -536,7 +520,7 @@ async function scanLoop(gen){
 }
 
 async function handleMatch(id){
-  if(String(id).indexOf('T:')===0) return handleTeacher(id);   // ครู
+  if(String(id).indexOf('T:')===0) return handleTeacher(id);
   const now=Date.now();
   if(state.lastHandled[id] && now-state.lastHandled[id]<CONFIG.REPEAT_COOLDOWN_MS) return;
   state.lastHandled[id]=now;
@@ -603,7 +587,6 @@ function showError(msg){
   setStatus(msg,'error','fa-triangle-exclamation'); holdResult();
 }
 
-// ==================== ระบบเสียง ====================
 const SOUND_LABELS={ student:'นักเรียน', teacher:'ครู (เช้า)', teacherBye:'ครู (เลิกงาน)', already:'สแกนซ้ำ', unknown:'ไม่รู้จักใบหน้า' };
 const snd={ ctx:null, master:null, buffers:{}, status:{}, current:null, htmlAudio:null, testIdx:0, primed:false };
 
@@ -776,7 +759,6 @@ async function testVoice(){
   playSound(k,CONFIG.VOICE_TEXT[k],0.05);
 }
 
-// ==================== เต็มจอ / Wake Lock ====================
 function toggleFull(){
   if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
   else document.exitFullscreen();
@@ -799,7 +781,6 @@ async function reloadFaces(){
   state.busy=false;
 }
 
-// ==================== เริ่ม / หยุด ====================
 async function startScanning(auto){
   if(state.running || state.starting) return;
   state.starting=true;
@@ -856,7 +837,6 @@ function checkSchedule(){
   }
 }
 
-// ==================== เริ่มต้นระบบ ====================
 async function init(){
   getCtx();
   renderSound();
@@ -870,7 +850,7 @@ async function init(){
     setStatus('กำลังเชื่อมต่อ Google Sheet...','info','fa-spinner fa-spin');
     const ping=await apiGet({api:'ping'});
     if(!ping.success) throw new Error(ping.message);
-    if(ping.lateTime) $('footNote').textContent=`สแกนถึง ${ping.lateTime} น. = มา • หลังจากนั้น = สาย`+(CONFIG.TEACHER_API_URL?` • ครูสแกนหลัง ${CONFIG.TEACHER_GOODBYE_FROM} น. = ลงเวลาออก`:'');
+    if(ping.lateTime) $('footNote').textContent=`สแกนถึง ${ping.lateTime} น. = มา • หลังจากนั้น =สาย`+(CONFIG.TEACHER_API_URL?` • ครูสแกนหลัง ${CONFIG.TEACHER_GOODBYE_FROM} น. = ลงเวลาออก`:'');
     await loadFaces();
     try{ await loadTeacherFaces(); }catch(e){ console.warn(e); }
     await loadToday();
