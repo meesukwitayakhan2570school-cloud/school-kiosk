@@ -58,7 +58,9 @@
   .badge{padding:2px 10px;border-radius:10px;font-size:13px;font-weight:700;color:#fff}
   .b-มา{background:#2e7d32}.b-สาย{background:#ef6c00}.b-ออกงาน{background:#1565c0}.b-ลืมสแกนเข้า{background:#c62828}
   .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px;align-items:center}
-  .tools button{background:rgba(0,0,0,.5);color:#fff;border:2px solid var(--gold2);border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer}
+  .tools select,.tools button{background:rgba(0,0,0,.5);color:#fff;border:2px solid var(--gold2);border-radius:10px;padding:8px 12px;font-size:14px;cursor:pointer}
+  .vol{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.35);border-radius:12px;padding:2px}
+  #volLabel{min-width:45px;text-align:center;font-weight:800;color:var(--gold);font-size:14px}
   .foot{text-align:center;font-size:13px;opacity:.85;margin-top:10px}
   .muted{opacity:.7;font-size:14px;text-align:center;padding:6px}
   body.fs{padding:0} body.fs .frame{max-width:none;border-radius:0;border-width:0}
@@ -99,7 +101,16 @@
   <div class="extra">
     <div class="panel"><h3><i class="fa-solid fa-clock-rotate-left"></i> เช็คชื่อล่าสุดวันนี้</h3><div id="recent"><div class="muted">ยังไม่มีการเช็คชื่อวันนี้</div></div></div>
     <div class="tools">
+      <select id="camSelect"><option value="">กล้องหน้า (ค่าเริ่มต้น)</option></select>
+      <button id="btnSound" onclick="toggleSound()"><i class="fa-solid fa-volume-high"></i> เสียง: เปิด</button>
+      <div class="vol">
+        <button onclick="adjustVol(-0.1)"><i class="fa-solid fa-volume-low"></i></button>
+        <span id="volLabel">100%</span>
+        <button onclick="adjustVol(0.1)"><i class="fa-solid fa-volume-high"></i></button>
+      </div>
+      <button onclick="testVoice()"><i class="fa-solid fa-comment-dots"></i> ทดสอบเสียง</button>
       <button onclick="reloadFaces()"><i class="fa-solid fa-arrows-rotate"></i> โหลดข้อมูลใบหน้าใหม่</button>
+      <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-arrow-up"></i></button>
     </div>
     <p class="foot">สถานีสแกนใบหน้า - โรงเรียนมีสุขวิทยาคาร</p>
   </div>
@@ -107,14 +118,10 @@
 
 <script>
 const CONFIG = {
-  // --- ระบบนักเรียน ---
   API_URL: "ใส่ลิงก์_Web_App_ระบบนักเรียน_ลงท้ายด้วย_exec",
   KIOSK_KEY: "รหัสคีย์ของนักเรียน",
-
-  // --- ระบบครู ---
   TEACHER_API_URL: "https://script.google.com/macros/s/AKfycbz6r9sMXrvNDO7MQrTAw79vuVwGdGKy7ZhmH4ry9j6zq5plxpOUsOk_zFeSdNuAHw2lxw/exec",
   TEACHER_KEY: "msw-kiosk-7Hq2xP9vLm4",
-
   MATCH_THRESHOLD: 0.5,
   CONFIRM_FRAMES: 3,
   SCAN_INTERVAL_MS: 350,
@@ -124,11 +131,12 @@ const CONFIG = {
 };
 
 const $ = id => document.getElementById(id);
-const state = { faces:[], todayMap:{}, running:false, busy:false, candidateCount:0, lastHandled:{}, stream:null, loopGen:0 };
+const state = { faces:[], todayMap:{}, running:false, busy:false, candidateCount:0, lastHandled:{}, sound:true, volume:1, stream:null, loopGen:0 };
 
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function setStatus(text, type='info', icon='fa-circle-info'){
   const el = $('status'); el.className = 'status ' + type;
-  el.innerHTML = `<span><i class="fa-solid ${icon}"></i> ${text}</span>`;
+  el.innerHTML = `<span><i class="fa-solid ${icon}"></i> ${esc(text)}</span>`;
 }
 
 function tickClock(){
@@ -169,7 +177,7 @@ async function loadFaces(){
   setStatus('กำลังโหลดข้อมูลใบหน้านักเรียนและครู...','info','fa-spinner fa-spin');
   state.faces = [];
 
-  // โหลดฝั่งนักเรียน
+  // โหลดนักเรียน
   try{
     const [st, ds] = await Promise.all([
       jsonp(CONFIG.API_URL, CONFIG.KIOSK_KEY, {api:'students'}),
@@ -184,7 +192,7 @@ async function loadFaces(){
     });
   }catch(e){}
 
-  // โหลดฝั่งครู
+  // โหลดครู
   try{
     const [tr, tds] = await Promise.all([
       jsonp(CONFIG.TEACHER_API_URL, CONFIG.TEACHER_KEY, {api:'teachers'}),
@@ -221,16 +229,27 @@ function renderStats(){
 }
 function renderRecent(){
   const recs = Object.values(state.todayMap).filter(r => r.time).sort((a,b)=>b.time.localeCompare(a.time)).slice(0,10);
-  $('recent').innerHTML = recs.length ? recs.map(r=>`<div class="rec"><span class="t">${r.time}</span><span class="n">${r.studentName}</span><span class="badge b-${r.status}">${r.status}</span></div>`).join('') : '<div class="muted">ยังไม่มีการเช็คชื่อวันนี้</div>';
+  $('recent').innerHTML = recs.length ? recs.map(r=>`<div class="rec"><span class="t">${esc(r.time)}</span><span class="n">${esc(r.studentName)}</span><span class="badge b-${esc(r.status)}">${esc(r.status)}</span></div>`).join('') : '<div class="muted">ยังไม่มีการเช็คชื่อวันนี้</div>';
 }
 
 async function startCamera(){
   stopCamera();
-  state.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+  const deviceId = $('camSelect').value;
+  const constraints = { video: { deviceId: deviceId ? { exact: deviceId } : undefined, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
+  state.stream = await navigator.mediaDevices.getUserMedia(constraints);
   const v = $('video'); v.srcObject = state.stream; await v.play();
   const c = $('overlay'); c.width = v.videoWidth; c.height = v.videoHeight;
 }
 function stopCamera(){ if(state.stream){ state.stream.getTracks().forEach(t=>t.stop()); state.stream = null; } }
+
+async function getCameras(){
+  try{
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const videoDevices = devices.filter(d => d.kind === 'videoinput');
+    const sel = $('camSelect');
+    sel.innerHTML = '<option value="">กล้องหน้า (ค่าเริ่มต้น)</option>' + videoDevices.map((d, i) => `<option value="${d.deviceId}">${d.label || 'กล้องตัวที่ ' + (i + 1)}</option>`).join('');
+  }catch(e){}
+}
 
 function findBest(desc){
   let best = null;
@@ -286,18 +305,26 @@ async function handleMatch(best){
 function showResult(r){
   const st = r.student;
   $('result').className = 'result show';
-  $('result').innerHTML = `<div class="r-title">${st.studentName}</div><div class="r-info">สถานะ: <b>${st.status}</b> • เวลา ${st.time} น.</div>`;
-  setTimeout(()=>{ $('result'].className = 'result'; state.busy = false; }, CONFIG.RESULT_SHOW_MS);
+  $('result').innerHTML = `<div class="r-title">${esc(st.studentName)}</div><div class="r-info">สถานะ: <b>${esc(st.status)}</b> • เวลา ${esc(st.time)} น.</div>`;
+  setTimeout(()=>{ $('result').className = 'result'; state.busy = false; }, CONFIG.RESULT_SHOW_MS);
 }
 function showError(msg){
   $('result').className = 'result show';
-  $('result').innerHTML = `<div class="r-title" style="color:#ff8a80">บันทึกไม่สำเร็จ</div><div class="r-info">${msg}</div>`;
+  $('result').innerHTML = `<div class="r-title" style="color:#ff8a80">บันทึกไม่สำเร็จ</div><div class="r-info">${esc(msg)}</div>`;
   setTimeout(()=>{ $('result').className = 'result'; state.busy = false; }, CONFIG.RESULT_SHOW_MS);
 }
 
+function toggleSound(){
+  state.sound = !state.sound;
+  $('btnSound').innerHTML = state.sound ? '<i class="fa-solid fa-volume-high"></i> เสียง: เปิด' : '<i class="fa-solid fa-volume-xmark"></i> เสียง: ปิด';
+}
+function adjustVol(delta){
+  state.volume = Math.max(0, Math.min(1, state.volume + delta));
+  $('volLabel').textContent = Math.round(state.volume * 100) + '%';
+}
+function testVoice(){ alert('ระบบเสียงพร้อมใช้งาน (ระดับเสียง ' + Math.round(state.volume * 100) + '%)'); }
 function toggleFull(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); }
-async function reloadFaces(){ await loadFaces(); toast('โหลดข้อมูลใบหน้าใหม่แล้ว'); }
-function toast(msg){ setStatus(msg,'ok','fa-circle-check'); setTimeout(()=>setStatus('พร้อมใช้งาน กดปุ่มเริ่มสแกน','ok','fa-circle-check'), 3000); }
+async function reloadFaces(){ await loadFaces(); setStatus('โหลดข้อมูลใบหน้าใหม่แล้ว','ok','fa-circle-check'); }
 
 async function startScanning(){
   if(state.running) return;
@@ -315,6 +342,7 @@ function stopScanning(){
 async function init(){
   try{
     await loadModels();
+    await getCameras();
     setStatus('กำลังเชื่อมต่อฐานข้อมูล...','info','fa-spinner fa-spin');
     await loadFaces(); await loadToday();
     setStatus('พร้อมใช้งาน กดปุ่มเริ่มสแกน','ok','fa-circle-check');
