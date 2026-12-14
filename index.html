@@ -178,13 +178,10 @@
 </div>
 
 <script>
-// ======================= ตั้งค่า =======================
 const CONFIG = {
-  // ===== 1. ระบบนักเรียน (ใส่ URL Web App /exec ของระบบรับสมัครนักเรียน) =====
   API_URL: "https://script.google.com/macros/s/AKfycbzOqyaEPbbbXWEBKbtXaEZKWZKQjV_d_StM0VgtjNmj12I6Dmd3sfRyE8WRDw_9TxHwg/exec",
   KIOSK_KEY: "meesuk2570",
 
-  // ===== 2. ระบบครู (ใส่ URL Web App /exec ของระบบบุคลากรครู) =====
   TEACHER_API_URL: "https://script.google.com/macros/s/AKfycbx1g5miKaEmnLSroEWTYGivADb0ZAU3kHTPFUi_ElYgrTfV_UUW_bujc3Vy_dofrBtvsA/exec",
   TEACHER_KEY: "msw-kiosk-7Hq2xP9vLm4",
 
@@ -227,7 +224,6 @@ const CONFIG = {
   },
   ONLINE_TTS_FALLBACK: true
 };
-// =======================================================
 
 function loadPref(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }
 function savePref(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
@@ -241,7 +237,7 @@ const state = { students:{}, faces:[], todayMap:{}, today:"", running:false, bus
   unknownCount:0, lastUnknownAt:0 };
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function normId(v){ return String(v||'').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\s+/g, '').toUpperCase(); }
+function normId(v){ return String(v||'').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\s+/g,'').toUpperCase(); }
 function setStatus(text,type='info',icon='fa-circle-info'){ const el=$('status'); el.className='status '+type; el.innerHTML=`<span><i class="fa-solid ${icon}"></i> ${esc(text)}</span>`; }
 function setProgress(p){ const w=$('progress'); if(p==null){ w.style.display='none'; return; } w.style.display='block'; w.firstElementChild.style.width=Math.round(p*100)+'%'; }
 function bangkokDate(){ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}); }
@@ -850,7 +846,7 @@ async function init(){
     setStatus('กำลังเชื่อมต่อ Google Sheet...','info','fa-spinner fa-spin');
     const ping=await apiGet({api:'ping'});
     if(!ping.success) throw new Error(ping.message);
-    if(ping.lateTime) $('footNote').textContent=`สแกนถึง ${ping.lateTime} น. = มา • หลังจากนั้น =สาย`+(CONFIG.TEACHER_API_URL?` • ครูสแกนหลัง ${CONFIG.TEACHER_GOODBYE_FROM} น. = ลงเวลาออก`:'');
+    if(ping.lateTime) $('footNote').textContent=`สแกนถึง ${ping.lateTime} น. = มา • หลังจากนั้น = สาย`+(CONFIG.TEACHER_API_URL?` • ครูสแกนหลัง ${CONFIG.TEACHER_GOODBYE_FROM} น. = ลงเวลาออก`:'');
     await loadFaces();
     try{ await loadTeacherFaces(); }catch(e){ console.warn(e); }
     await loadToday();
